@@ -1,0 +1,10 @@
+{
+ "version": 1,
+ "include": [
+  "/answers/ai-answering-service-vs-virtual-receptionist/",
+  "/blog/",
+  "/blog/bilingual-answering-service-or-ai-receptionist*",
+  "/sitemap.xml"
+ ],
+ "exclude": []
+}

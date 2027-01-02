@@ -21,7 +21,7 @@ export async function onRequestPost(context) {
   }
 
   // Honeypot bot trap
-  if (String(data.company_url || "").trim() !== "") {
+  if (String(data["bot-field"] || data.company_url || "").trim() !== "") {
     return json({ ok: true, downloadUrl: "/card-sorter/Card-to-QuickBooks-Sorter.html" }, 200);
   }
 

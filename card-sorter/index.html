@@ -54,7 +54,7 @@
       <h2 style="font-size:24px;margin-bottom:8px">Get your private copy now</h2>
       <p class="small" style="margin-bottom:10px">Enter your name and email to unlock the 1-click download file right here on this page. No spam, unsubscribe anytime.</p>
       <form class="cs-form" id="csForm" method="post" action="/api/card-sorter-optin">
-        <div class="cs-hp" aria-hidden="true"><label for="company_url">Website</label><input type="text" id="company_url" name="company_url" tabindex="-1" autocomplete="off"></div>
+        <div class="cs-hp" aria-hidden="true"><label for="bot-field">Leave this field empty</label><input type="text" id="bot-field" name="bot-field" data-honeypot="true" tabindex="-1" autocomplete="off"></div>
         <div><label for="csName">First Name</label><input type="text" id="csName" name="firstName" required placeholder="e.g. Sarah" autocomplete="given-name"></div>
         <div><label for="csEmail">Work Email</label><input type="email" id="csEmail" name="email" required placeholder="you@yourbusiness.com" autocomplete="email"></div>
         <div><label for="csBiz">Business Name (optional)</label><input type="text" id="csBiz" name="business" placeholder="e.g. Valencia Plumbing" autocomplete="organization"></div>
@@ -127,13 +127,13 @@
   if(!f)return;
   f.addEventListener("submit",async function(e){
     e.preventDefault();
-    var hp=(document.getElementById("company_url")||{}).value||"";
+    var hp=(document.getElementById("bot-field")||{}).value||"";
     if(hp.trim()){st.textContent="Submission blocked.";return;}
     var payload={
       firstName:(document.getElementById("csName")||{}).value.trim(),
       email:(document.getElementById("csEmail")||{}).value.trim(),
       business:(document.getElementById("csBiz")||{}).value.trim(),
-      company_url:hp
+      "bot-field":hp
     };
     if(!payload.firstName||!payload.email){st.textContent="Please enter your first name and email.";return;}
     btn.disabled=true;btn.textContent="Unlocking...";st.textContent="";

@@ -76,4 +76,4 @@ const PAGES = [
   ]
  }
 ];
-export const onRequest = c => dated(c.request, r => c.env.ASSETS.fetch(r));
+export const onRequest = c => new URL(c.request.url).pathname.startsWith('/api/') ? c.next() : dated(c.request, r => c.env.ASSETS.fetch(r));

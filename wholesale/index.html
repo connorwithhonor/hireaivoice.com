@@ -168,6 +168,34 @@
       </div>
     </section>
 
+
+    <section class="calc-box" id="association-calculator" aria-label="Trade and Bookkeeper Association Non-Dues Revenue Calculator">
+      <div class="eyebrow">For Trade, Collision, HVAC &amp; Bookkeeper Associations</div>
+      <h2>Association 25% Non-Dues Revenue Calculator</h2>
+      <p class="calc-sub">Offer your members our 100% private offline <a href="/card-sorter/">Card-to-QuickBooks Sorter</a> at $0 cost plus a live 30-minute member briefing, and earn 25% recurring non-dues revenue ($49.25/month per active $197/month self-serve member) with zero tech support burden.</p>
+      <div class="calc-grid">
+        <div class="calc-inputs">
+          <label class="calc-field">Total Association Members
+            <input id="aMembers" type="number" min="50" max="50000" step="50" value="1500">
+          </label>
+          <label class="calc-field">Expected Member Adoption Rate (%)
+            <input id="aAdopt" type="number" min="1" max="25" step="0.5" value="5">
+          </label>
+        </div>
+        <div class="calc-out">
+          <div class="calc-metric"><span>Active Member AI Desks ($197/mo, $0 setup)</span><strong id="aActive">75 members</strong></div>
+          <div class="calc-metric"><span>Association Upfront Cost &amp; Support Load</span><strong class="green">$0 / Zero</strong></div>
+          <div class="calc-metric"><span>Association Monthly Non-Dues Revenue (25%)</span><strong id="aMonthly" class="green">$3,694 / mo</strong></div>
+          <div class="calc-metric"><span>Association Annual Non-Dues Revenue</span><strong id="aAnnual" class="green">$44,325 / yr</strong></div>
+          <div class="actions" style="margin-top:6px">
+            <a class="btn btn-gold" href="https://bookwithhonor.com/?intent=ai#calendar" rel="noopener">Book 10-Min Partner Briefing</a>
+            <a class="btn" href="/card-sorter/">Inspect Free Member Tool</a>
+          </div>
+          <p class="note" style="margin:0">Illustrative planning model based strictly on your inputs (60-day tracking window, 30-day refund hold). Formal association partner agreements are reviewed by counsel prior to execution.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="strip">
       <div>
         <p class="eyebrow">Zero-Hype Verification Before You Sign</p>
@@ -233,5 +261,26 @@
   })();
   </script>
 
+
+  <script>
+  (function(){
+    var am = document.getElementById('aMembers'), aa = document.getElementById('aAdopt');
+    if(!am || !aa) return;
+    function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+    function upd(){
+      var mem = Math.max(50, parseInt(am.value, 10) || 50);
+      var pct = Math.max(0.5, parseFloat(aa.value) || 1);
+      var active = Math.max(1, Math.round(mem * (pct / 100)));
+      var mo = active * 49.25;
+      var yr = mo * 12;
+      document.getElementById('aActive').textContent = active.toLocaleString('en-US') + ' members';
+      document.getElementById('aMonthly').textContent = fmt(mo) + ' / mo';
+      document.getElementById('aAnnual').textContent = fmt(yr) + ' / yr';
+    }
+    am.addEventListener('input', upd);
+    aa.addEventListener('input', upd);
+    upd();
+  })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card to QuickBooks Sorter</title>
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --card-alt: #FAF9F5;
+    --ink: #131B2E;
+    --ink-soft: #475569;
+    --border: #D8D4C8;
+    --border-strong: #94A3B8;
+    --primary: #1D4ED8;
+    --primary-hover: #1E40AF;
+    --primary-soft: #EFF6FF;
+    --ok: #065F46;
+    --ok-bg: #ECFDF5;
+    --ok-border: #6EE7B7;
+    --warn: #9A3412;
+    --warn-bg: #FFF7ED;
+    --warn-border: #FDBA74;
+    --err: #991B1B;
+    --err-bg: #FEF2F2;
+    --err-border: #FCA5A5;
+    --radius: 14px;
+    --base-size: 19px;
+  }
+
+  html.size-normal { --base-size: 16px; }
+  html.size-large  { --base-size: 19px; }
+  html.size-xl     { --base-size: 22px; }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: var(--base-size);
+    line-height: 1.45;
+  }
+
+  /* Top bar */
+  .topbar {
+    position: relative;
+    z-index: 40;
+    background: #131B2E;
+    color: #FFFFFF;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.25em;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .privacy-pill {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(110, 231, 183, 0.55);
+    color: #A7F3D0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 600;
+  }
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .size-group {
+    display: inline-flex;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .size-btn {
+    border: none;
+    background: transparent;
+    color: #E2E8F0;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .size-btn.active {
+    background: #FFFFFF;
+    color: #131B2E;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.92em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    text-decoration: none;
+    font-family: inherit;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #FFF; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-ok { background: var(--ok); color: #FFF; }
+  .btn-ok:hover { background: #047857; }
+  .btn-outline { background: #FFF; color: var(--ink); border-color: var(--border-strong); }
+  .btn-outline:hover { background: #F1F5F9; }
+  .btn-dark-ghost { background: rgba(255,255,255,0.14); color: #FFF; border-color: rgba(255,255,255,0.28); padding: 7px 14px; font-size: 0.82em; }
+  .btn-dark-ghost:hover { background: rgba(255,255,255,0.24); }
+  .btn-small { padding: 6px 12px; font-size: 0.8em; border-radius: 8px; }
+  .btn-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .btn-danger-outline { background: #FFF; color: var(--err); border-color: var(--err-border); }
+
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 1.18em;
+    font-weight: 800;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #FFF;
+    font-size: 0.9em;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* Form controls */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+    align-items: end;
+  }
+  label.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    font-family: inherit;
+    font-size: 1em;
+    padding: 10px 12px;
+    border: 2px solid var(--border-strong);
+    border-radius: 10px;
+    background: #FFF;
+    color: var(--ink);
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+  }
+
+  /* Mode tabs */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .mode-tab {
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--card-alt);
+    color: var(--ink);
+    font-size: 0.88em;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mode-tab.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  /* Dropzone */
+  .dropzone {
+    border: 3px dashed var(--border-strong);
+    border-radius: 14px;
+    background: var(--card-alt);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .dropzone h3 { margin: 0 0 6px; font-size: 1.1em; }
+  .dropzone p { margin: 0 0 14px; color: var(--ink-soft); font-size: 0.9em; }
+
+  .quick-entry-row {
+    display: grid;
+    grid-template-columns: 150px 1.6fr 150px 1.6fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+  @media (max-width: 960px) {
+    .quick-entry-row { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Reconciliation bar */
+  .recon-bar {
+    position: sticky;
+    top: 12px;
+    z-index: 30;
+    background: var(--card);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  }
+  .recon-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: center;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-label {
+    font-size: 0.72em;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .stat-val {
+    font-size: 1.2em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.88em;
+    border: 2px solid transparent;
+  }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .badge-err { background: var(--err-bg); color: var(--err); border-color: var(--err-border); }
+
+  /* Filter toolbar */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill-btn {
+    border: 2px solid var(--border);
+    background: #FFF;
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.84em;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pill-btn.active {
+    background: var(--ink);
+    color: #FFF;
+    border-color: var(--ink);
+  }
+
+  /* Transaction table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+  }
+  table.tx-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFF;
+  }
+  table.tx-table th {
+    text-align: left;
+    background: #EFECE3;
+    color: var(--ink);
+    padding: 12px 12px;
+    font-size: 0.82em;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  table.tx-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #E8E5DC;
+    vertical-align: middle;
+  }
+  table.tx-table tr.uncat {
+    background: #FFFBF2;
+  }
+  table.tx-table tr.excluded {
+    opacity: 0.52;
+    background: #F1F5F9;
+  }
+  table.tx-table tr.excluded td.desc-cell {
+    text-decoration: line-through;
+  }
+  .amt {
+    text-align: right;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .amt.refund { color: var(--ok); }
+  .merchant-main { font-weight: 700; }
+  .merchant-sub { font-size: 0.78em; color: var(--ink-soft); }
+
+  /* Searchable category combobox */
+  .cat-combo {
+    position: relative;
+    min-width: 280px;
+  }
+  .cat-input {
+    width: 100%;
+    padding: 8px 34px 8px 11px !important;
+    font-size: 0.92em !important;
+    border-radius: 8px !important;
+  }
+  .cat-input.is-empty {
+    border-color: #EA580C !important;
+    background: #FFF7ED !important;
+  }
+  .cat-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 1.05em;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .cat-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    max-height: 290px;
+    overflow-y: auto;
+    background: #FFF;
+    border: 2px solid var(--primary);
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(15,23,42,0.18);
+    z-index: 60;
+    display: none;
+  }
+  .cat-dropdown.open { display: block; }
+  .cat-opt {
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 0.88em;
+    border-bottom: 1px solid #F1F5F9;
+  }
+  .cat-opt:hover, .cat-opt.hi {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .cat-opt-new {
+    background: #ECFDF5;
+    color: var(--ok);
+    font-weight: 800;
+  }
+
+  .apply-similar {
+    margin-top: 5px;
+    font-size: 0.76em;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border: 1px solid #BFDBFE;
+    border-radius: 6px;
+    padding: 3px 8px;
+    cursor: pointer;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  /* Summary grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .sum-tile {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: var(--card-alt);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .sum-name { font-weight: 700; font-size: 0.9em; word-break: break-word; }
+  .sum-count { font-size: 0.76em; color: var(--ink-soft); }
+  .sum-total { font-weight: 800; font-size: 1.05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* Export strip */
+  .export-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .export-box {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--card-alt);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .export-box h4 { margin: 0 0 4px; font-size: 1em; }
+  .export-box p { margin: 0; font-size: 0.84em; color: var(--ink-soft); }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #131B2E;
+    color: #FFF;
+    padding: 13px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.92em;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.24);
+    z-index: 100;
+    display: none;
+    max-width: 440px;
+  }
+  .toast.show { display: block; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 80;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #FFF;
+    border-radius: 16px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .modal-head h3 { margin: 0; }
+
+  .hint-box {
+    background: #EFF6FF;
+    border: 1.5px solid #BFDBFE;
+    color: #1E3A8A;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.85em;
+    margin-top: 12px;
+  }
+  .inline-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86em;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .checkbox-label input { width: 20px; height: 20px; }
+
+  @media print {
+    .topbar, .no-print, .mode-tabs, .dropzone, .toolbar, .export-grid, .modal-backdrop, .toast {
+      display: none !important;
+    }
+    body { background: #FFF; font-size: 13px; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    .recon-bar { position: static; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="brand">
+    <h1>Card to QuickBooks Sorter</h1>
+    <span class="privacy-pill">100% Private: Runs Only on Your Computer</span>
+  </div>
+  <div class="topbar-controls">
+    <div class="size-group" role="group" aria-label="Text size">
+      <button class="size-btn" data-size="normal" onclick="setTextSize('normal')">A Normal</button>
+      <button class="size-btn active" data-size="large" onclick="setTextSize('large')">A+ Large</button>
+      <button class="size-btn" data-size="xl" onclick="setTextSize('xl')">A++ Extra Large</button>
+    </div>
+    <button class="btn btn-dark-ghost" onclick="toggleGuideBox()">3-Step Guide</button>
+    <button class="btn btn-dark-ghost" onclick="openSettingsModal()">Categories &amp; Memory (<span id="ruleCountBadge">0</span>)</button>
+    <button class="btn btn-dark-ghost" onclick="loadSampleStatement()">Try Sample Statement</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 3-STEP QUICK GUIDE (COLLAPSIBLE) -->
+  <section class="card no-print" id="guideCard" style="background:#FAF9F5;">
+    <div class="step-head" style="margin-bottom:8px;">
+      <h2 class="step-title">How This Works in 3 Easy Steps</h2>
+      <button class="btn btn-outline btn-small" onclick="toggleGuideBox(true)">Hide Guide</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; font-size:0.9em;">
+      <div><strong>1. Load Your Card Statement:</strong> Drop a Chase, Amex, or credit union CSV (or PDF) into the box below, or enter lines right off a paper statement. Each card saves its own draft separately.</div>
+      <div><strong>2. Check Any Orange Rows:</strong> Common stores sort automatically. Whenever you pick a QuickBooks category for a store, it remembers your choice for next month.</div>
+      <div><strong>3. Click Export When Green:</strong> Once the top bar shows <strong>BALANCED $0.00</strong>, download your exact monthly Excel workbook (with live <code>=SUM()</code> formulas) or your QuickBooks import file.</div>
+    </div>
+  </section>
+
+  <!-- STEP 1: STATEMENT INFO & IMPORT -->
+  <section class="card">
+    <div class="step-head">
+      <h2 class="step-title"><span class="step-num">1</span> Credit Card Statement &amp; Import</h2>
+      <div class="inline-row no-print">
+        <button class="btn btn-outline btn-small" onclick="applyCardPreset('Business Visa / Chase')">Business Visa / Chase</button>
+        <button class="btn btn-outline btn-small" onclick="applyCardPreset('Amex / Credit Union')">Amex / Credit Union</button>
+        <button class="btn btn-danger-outline btn-small" onclick="clearStatement()">Start Fresh Month</button>
+      </div>
+    </div>
+
+    <div class="meta-grid">
+      <label class="field">
+        Credit Card (QB Account)
+        <input type="text" id="cardName" value="Business Visa / Chase" placeholder="e.g. Business Visa / Chase or Amex / Credit Union" oninput="saveDraftMeta()">
+      </label>
+      <label class="field">
+        Statement Balance ($)
+        <input type="number" step="0.01" id="statementTotal" placeholder="e.g. 3080.66" oninput="renderAll()">
+      </label>
+      <label class="field">
+        Due Date
+        <input type="date" id="dueDate" oninput="saveDraftMeta()">
+      </label>
+      <label class="field">
+        Billing Cycle (Tab Label)
+        <input type="text" id="billingCycle" placeholder="e.g. 11/15 - 12/14/26" oninput="saveDraftMeta()">
+      </label>
+      <label class="field">
+        Status
+        <select id="paidStatus" onchange="saveDraftMeta()">
+          <option value="Open">Open</option>
+          <option value="Paid">Paid</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="mode-tabs no-print">
+      <button class="mode-tab active" data-mode="file" onclick="switchInputMode('file')">Upload CSV or PDF Statement</button>
+      <button class="mode-tab" data-mode="paper" onclick="switchInputMode('paper')">Quick Paper / Manual Entry</button>
+      <button class="mode-tab" data-mode="paste" onclick="switchInputMode('paste')">Paste Copied Lines</button>
+    </div>
+
+    <!-- FILE DROP MODE -->
+    <div id="mode-file" class="no-print">
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <h3>Drop your Chase, Amex, or credit card CSV or PDF file here</h3>
+        <p>Or click anywhere in this box to pick the file from your computer. Charges, credits, and refunds are detected automatically.</p>
+        <button type="button" class="btn btn-primary">Choose Statement File (.CSV or .PDF)</button>
+        <input type="file" id="fileInput" accept=".csv,.txt,.pdf" style="display:none" onchange="handleFileSelect(event)">
+      </div>
+      <div class="hint-box">
+        <strong>Tip for cleanest results:</strong> In Chase, Amex, or credit union online banking, click <em>Download / Export Activity as CSV</em> (works offline in 1 second). PDF statements also work right here in your browser with zero upload.
+      </div>
+    </div>
+
+    <!-- MANUAL / PAPER MODE -->
+    <div id="mode-paper" style="display:none" class="no-print">
+      <div class="quick-entry-row">
+        <label class="field">Date (optional)
+          <input type="date" id="manDate">
+        </label>
+        <label class="field">Merchant / Description
+          <input type="text" id="manMerchant" placeholder="e.g. Trader Joe's or Chevron" oninput="suggestManualCategory()" onkeydown="if(event.key==='Enter')document.getElementById('manAmount').focus()">
+        </label>
+        <label class="field">Amount (- for refund)
+          <input type="number" step="0.01" id="manAmount" placeholder="45.20" onkeydown="if(event.key==='Enter')addManualRow()">
+        </label>
+        <label class="field">QuickBooks Category
+          <input type="text" id="manCategory" list="qbCatDatalist" placeholder="Type to search categories..." onkeydown="if(event.key==='Enter')addManualRow()">
+        </label>
+        <button class="btn btn-primary" onclick="addManualRow()">+ Add Line</button>
+      </div>
+      <datalist id="qbCatDatalist"></datalist>
+    </div>
+
+    <!-- PASTE MODE -->
+    <div id="mode-paste" style="display:none" class="no-print">
+      <label class="field">
+        Paste transaction rows from Chase, Amex, or Excel (one charge per line, e.g. <code>09/12  TRADER JOES #104  149.10</code>)
+        <textarea id="pasteBox" rows="6" placeholder="09/03  TRADER JOES #104  149.10&#10;09/04  CHEVRON 020411  71.88&#10;09/06  NORDSTROM RETURN  -99.82"></textarea>
+      </label>
+      <div style="margin-top:10px">
+        <button class="btn btn-primary" onclick="importPastedLines()">Import Pasted Lines</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE RECONCILIATION BAR -->
+  <div class="recon-bar" id="reconBar">
+    <div class="recon-stats">
+      <div class="stat">
+        <span class="stat-label">Included Charges</span>
+        <span class="stat-val" id="statTxCount">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Sorted Total</span>
+        <span class="stat-val" id="statComputedTotal">$0.00</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Statement Balance</span>
+        <span class="stat-val" id="statStatementTotal">Not Set</span>
+      </div>
+      <div id="reconBadgeWrap"></div>
+    </div>
+    <div class="inline-row no-print">
+      <span id="uncatBadgeWrap"></span>
+      <button class="btn btn-ok btn-small" onclick="document.getElementById('exportSection').scrollIntoView({behavior:'smooth'})">Go to Exports</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: REVIEW & CATEGORIZE -->
+  <section class="card">
+    <div class="step-head">
+      <h2 class="step-title"><span class="step-num">2</span> Review &amp; Sort Categories</h2>
+      <div class="inline-row no-print">
+        <button class="btn btn-outline btn-small" onclick="flipAllSigns()">Flip +/- Signs</button>
+        <button class="btn btn-outline btn-small" onclick="rerunAutoCategorize()">Re-Run Auto-Sort</button>
+      </div>
+    </div>
+
+    <div class="toolbar no-print">
+      <div class="filter-pills">
+        <button class="pill-btn active" data-filter="all" onclick="setFilter('all')">All (<span id="cntAll">0</span>)</button>
+        <button class="pill-btn" data-filter="uncat" onclick="setFilter('uncat')">Needs Category (<span id="cntUncat">0</span>)</button>
+        <button class="pill-btn" data-filter="cat" onclick="setFilter('cat')">Sorted (<span id="cntCat">0</span>)</button>
+        <button class="pill-btn" data-filter="excluded" onclick="setFilter('excluded')">Excluded Payments (<span id="cntExcl">0</span>)</button>
+      </div>
+      <div style="min-width:260px; flex:0 1 320px;">
+        <input type="text" id="searchTx" placeholder="Filter by merchant or category..." oninput="renderTable()">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="tx-table">
+        <thead>
+          <tr>
+            <th style="width:110px">Date</th>
+            <th>Merchant / Statement Line</th>
+            <th style="width:330px">QuickBooks Category</th>
+            <th style="width:180px">Memo (Optional)</th>
+            <th style="width:130px; text-align:right">Amount</th>
+            <th style="width:170px" class="no-print">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="txBody">
+          <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--ink-soft);">
+            No transactions loaded yet. Drop a Chase/Amex CSV or PDF above, enter lines by hand, or click <strong>Try Sample Statement</strong> in the top right to try it out.
+          </td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STEP 3: CATEGORY SUMMARY & EXPORTS -->
+  <section class="card" id="exportSection">
+    <div class="step-head">
+      <h2 class="step-title"><span class="step-num">3</span> Monthly Totals &amp; One-Click Exports</h2>
+      <div class="inline-row no-print">
+        <label class="checkbox-label">
+          <input type="checkbox" id="shortLabelsOpt" checked>
+          Short column headers on Excel Tab 1 (keeps full QuickBooks names on Tab 2)
+        </label>
+      </div>
+    </div>
+
+    <div id="summaryGrid" class="summary-grid"></div>
+
+    <div class="export-grid no-print">
+      <div class="export-box">
+        <div>
+          <h4>1. Monthly Category Excel Workbook (.xlsx)</h4>
+          <p>Exact monthly column layout with real Excel <code>=SUM()</code> formulas, plus a linked <strong>QuickBooks Summary</strong> tab and full <strong>All Transactions</strong> audit log.</p>
+        </div>
+        <button class="btn btn-ok" onclick="exportExcelWorkbook()">Download Excel (.xlsx)</button>
+      </div>
+
+      <div class="export-box">
+        <div>
+          <h4>2. QuickBooks Desktop Import (.IIF)</h4>
+          <p>Import directly into QuickBooks Desktop using your exact category names. Zero re-typing.</p>
+          <div style="margin-top:8px">
+            <select id="iifMode" style="padding:7px 10px; font-size:0.85em">
+              <option value="summary">One Combined Statement Entry (1 split per category)</option>
+              <option value="detail">Every Transaction Individually</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="exportQuickBooksIIF()">Download QuickBooks (.IIF)</button>
+      </div>
+
+      <div class="export-box">
+        <div>
+          <h4>3. QuickBooks Online CSV &amp; Print</h4>
+          <p>Clean CSV for QuickBooks Online or Excel archive, plus a clean printable page for your binder.</p>
+        </div>
+        <div class="inline-row">
+          <button class="btn btn-outline" style="flex:1" onclick="exportQuickBooksCSV()">Download CSV</button>
+          <button class="btn btn-outline" onclick="copySummaryText()">Copy Totals</button>
+          <button class="btn btn-outline" onclick="window.print()">Print</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="no-print" style="text-align:center; color:var(--ink-soft); font-size:0.84em; margin-top:26px;">
+    Free Local Business Gift by Connor MacIvor &middot; 100% Private, Runs Only on Your Computer &middot; Want 24/7 AI Call Answering for Your Business? Test Live: (661) 219-7299 | HonorElevate.com
+  </footer>
+
+</main>
+
+<!-- SPLIT MODAL -->
+<div class="modal-backdrop" id="splitModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Split Transaction</h3>
+      <button class="btn btn-outline btn-small" onclick="closeSplitModal()">Close</button>
+    </div>
+    <p id="splitSubtitle" style="margin-top:0; font-weight:700"></p>
+    <div id="splitRows"></div>
+    <div class="inline-row" style="justify-content:space-between; margin-top:14px;">
+      <button class="btn btn-outline btn-small" onclick="addSplitLine()">+ Add Split Line</button>
+      <div id="splitRemaining" style="font-weight:800"></div>
+    </div>
+    <div class="inline-row" style="justify-content:flex-end; margin-top:18px;">
+      <button class="btn btn-outline" onclick="closeSplitModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSplitModal()">Save Split</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS / CATEGORIES & RULES MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>QuickBooks Categories &amp; Merchant Memory</h3>
+      <button class="btn btn-outline btn-small" onclick="closeSettingsModal()">Done</button>
+    </div>
+
+    <div class="inline-row" style="margin-bottom:16px">
+      <button class="btn btn-outline btn-small" onclick="exportBackupJSON()">Backup My Rules &amp; Categories (.json)</button>
+      <button class="btn btn-outline btn-small" onclick="document.getElementById('backupInput').click()">Restore Backup (.json)</button>
+      <input type="file" id="backupInput" accept=".json" style="display:none" onchange="importBackupJSON(event)">
+    </div>
+
+    <h4 style="margin:12px 0 8px">Add a New QuickBooks Category</h4>
+    <div class="inline-row" style="margin-bottom:16px">
+      <input type="text" id="newCatInput" placeholder="e.g. Medical:Dental" style="flex:1">
+      <button class="btn btn-primary btn-small" onclick="addCustomCategory()">+ Add Category</button>
+    </div>
+
+    <h4 style="margin:12px 0 8px">Saved Merchant Rules (Auto-Learned)</h4>
+    <p style="margin:0 0 10px; font-size:0.84em; color:var(--ink-soft)">Whenever you pick a category for a merchant, it saves here so future months sort automatically.</p>
+    <div id="rulesList" style="max-height:240px; overflow-y:auto; border:1.5px solid var(--border); border-radius:10px; padding:8px;"></div>
+
+    <h4 style="margin:18px 0 8px">All QuickBooks Categories (<span id="totalCatCount">0</span>)</h4>
+    <div id="catsList" style="max-height:220px; overflow-y:auto; border:1.5px solid var(--border); border-radius:10px; padding:8px; font-size:0.86em;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. STANDARD SMALL BUSINESS & CONTRACTOR QUICKBOOKS CATEGORIES (IRS SCHEDULE C)
+   Fully customizable inside "Categories & Memory" : add or edit any QB account.
+   ============================================================================ */
+const DEFAULT_QB_CATEGORIES = [
+  "Advertising & Marketing",
+  "Automobile Expense:Auto Insurance",
+  "Automobile Expense:Auto Registration & DMV",
+  "Automobile Expense:Fuel & Gas",
+  "Automobile Expense:Lease & Financing",
+  "Automobile Expense:Repairs & Maintenance",
+  "Bank Charges & Merchant Fees",
+  "Business Licenses & Permits",
+  "Charitable Contributions",
+  "Computer & Internet Expenses",
+  "Continuing Education & Training",
+  "Cost of Goods Sold:Job Materials",
+  "Cost of Goods Sold:Parts & Inventory",
+  "Cost of Goods Sold:Subcontractors",
+  "Dues & Subscriptions",
+  "Equipment Rental",
+  "Insurance:General Liability",
+  "Insurance:Health Insurance",
+  "Insurance:Workers Compensation",
+  "Interest Expense:Credit Card Interest",
+  "Legal & Professional Fees",
+  "Meals & Client Entertainment",
+  "Office Expense",
+  "Office Supplies",
+  "Owner Draw:Personal Expense (Non-Deductible)",
+  "Postage & Shipping",
+  "Printing & Reproduction",
+  "Rent & Storage",
+  "Repairs & Maintenance:Shop & Facility",
+  "Software & SaaS Subscriptions",
+  "Taxes & Filing Fees",
+  "Telephone & Mobile",
+  "Tools & Small Equipment",
+  "Travel:Airfare",
+  "Travel:Car Rental & Rideshare",
+  "Travel:Hotels & Lodging",
+  "Travel:Parking & Tolls",
+  "Travel:Travel Meals",
+  "Uniforms & Safety Gear",
+  "Utilities:Electric, Gas & Water",
+  "Utilities:Trash & Waste",
+  "Miscellaneous Business Expense"
+];
+
+/* Starter merchant keywords (overridden by User's own saved rules) */
+const STARTER_RULES = [
+  ["CHEVRON", "Automobile Expense:Fuel & Gas"],
+  ["SHELL OIL", "Automobile Expense:Fuel & Gas"],
+  ["SHELL SERVICE", "Automobile Expense:Fuel & Gas"],
+  ["ARCO", "Automobile Expense:Fuel & Gas"],
+  ["EXXON", "Automobile Expense:Fuel & Gas"],
+  ["MOBIL", "Automobile Expense:Fuel & Gas"],
+  ["UNION 76", "Automobile Expense:Fuel & Gas"],
+  ["COSTCO GAS", "Automobile Expense:Fuel & Gas"],
+  ["VALERO", "Automobile Expense:Fuel & Gas"],
+  ["AUTOZONE", "Automobile Expense:Repairs & Maintenance"],
+  ["OREILLY AUTO", "Automobile Expense:Repairs & Maintenance"],
+  ["JIFFY LUBE", "Automobile Expense:Repairs & Maintenance"],
+  ["DISCOUNT TIRE", "Automobile Expense:Repairs & Maintenance"],
+  ["DMV", "Automobile Expense:Auto Registration & DMV"],
+  ["HOME DEPOT", "Cost of Goods Sold:Job Materials"],
+  ["LOWES", "Cost of Goods Sold:Job Materials"],
+  ["ACE HARDWARE", "Tools & Small Equipment"],
+  ["HARBOR FREIGHT", "Tools & Small Equipment"],
+  ["GRAINGER", "Cost of Goods Sold:Job Materials"],
+  ["FERGUSON", "Cost of Goods Sold:Job Materials"],
+  ["STAPLES", "Office Supplies"],
+  ["OFFICE DEPOT", "Office Supplies"],
+  ["USPS", "Postage & Shipping"],
+  ["UPS STORE", "Postage & Shipping"],
+  ["FEDEX", "Postage & Shipping"],
+  ["ADOBE", "Software & SaaS Subscriptions"],
+  ["MICROSOFT", "Software & SaaS Subscriptions"],
+  ["INTUIT", "Software & SaaS Subscriptions"],
+  ["QUICKBOOKS", "Software & SaaS Subscriptions"],
+  ["GOOGLE WORKSPACE", "Software & SaaS Subscriptions"],
+  ["ZOOM", "Software & SaaS Subscriptions"],
+  ["CANVA", "Software & SaaS Subscriptions"],
+  ["GOOGLE ADS", "Advertising & Marketing"],
+  ["FACEBK", "Advertising & Marketing"],
+  ["META ADS", "Advertising & Marketing"],
+  ["YELP", "Advertising & Marketing"],
+  ["SPECTRUM", "Computer & Internet Expenses"],
+  ["AT&T", "Telephone & Mobile"],
+  ["VERIZON", "Telephone & Mobile"],
+  ["T-MOBILE", "Telephone & Mobile"],
+  ["STARBUCKS", "Meals & Client Entertainment"],
+  ["PANERA", "Meals & Client Entertainment"],
+  ["CHIPOTLE", "Meals & Client Entertainment"],
+  ["LAZY DOG", "Meals & Client Entertainment"],
+  ["WOOD RANCH", "Meals & Client Entertainment"],
+  ["SOUTHWEST AIR", "Travel:Airfare"],
+  ["DELTA AIR", "Travel:Airfare"],
+  ["UNITED AIR", "Travel:Airfare"],
+  ["MARRIOTT", "Travel:Hotels & Lodging"],
+  ["HILTON", "Travel:Hotels & Lodging"],
+  ["UBER", "Travel:Car Rental & Rideshare"],
+  ["LYFT", "Travel:Car Rental & Rideshare"],
+  ["TRADER JOE", "Owner Draw:Personal Expense (Non-Deductible)"],
+  ["RALPHS", "Owner Draw:Personal Expense (Non-Deductible)"],
+  ["VONS", "Owner Draw:Personal Expense (Non-Deductible)"],
+  ["COSTCO WHSE", "Office Supplies"],
+  ["ANNUAL MEMBERSHIP FEE", "Bank Charges & Merchant Fees"],
+  ["INTEREST CHARGE", "Interest Expense:Credit Card Interest"]
+];
+
+const SHORT_LABELS = {
+  "Personal Items:Beauty": "Beauty",
+  "Personal Items:Restaurant": "Restaurant",
+  "Medical:Prescriptions": "Prescr.",
+  "Personal Items:Groceries": "Grocery",
+  "Personal Items:Gift": "Gift",
+  "Automobile Expense: Auto - Fuel": "Gas",
+  "Automobile Expense: Auto - R&M": "Auto R&M",
+  "Repairs and Maintenance": "R&M",
+  "Miscellaneous Expense": "Misc.",
+  "Personal Misc.": "Personal Misc.",
+  "Personal Items:Pers. Ent.": "Ent.",
+  "Personal Items:Clothes": "Clothes",
+  "Office Supplies": "Office",
+  "Office Expense": "Office",
+  "Travel Expense": "Travel"
+};
+
+/* ============================================================================
+   2. STATE & PERSISTENCE (100% LOCAL IN BROWSER)
+   ============================================================================ */
+const STORAGE_KEYS = {
+  cats: "smb_qb_cats_v1",
+  rules: "smb_qb_rules_v1",
+  draftsByCard: "smb_qb_drafts_by_card_v1",
+  activeCard: "smb_qb_active_card_v1",
+  guideHidden: "smb_qb_guide_hidden_v1",
+  size: "smb_qb_textsize_v1"
+};
+
+let state = {
+  categories: loadJSON(STORAGE_KEYS.cats, DEFAULT_QB_CATEGORIES.slice()),
+  userRules: loadJSON(STORAGE_KEYS.rules, {}), // normalizedMerchant -> category
+  draftsByCard: loadJSON(STORAGE_KEYS.draftsByCard, {}),
+  transactions: [],
+  filter: "all",
+  splitTxId: null
+};
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch { return fallback; }
+}
+function saveJSON(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+function saveDraftState() {
+  const meta = getMeta();
+  state.draftsByCard[meta.cardName] = { meta, transactions: state.transactions };
+  saveJSON(STORAGE_KEYS.draftsByCard, state.draftsByCard);
+  saveJSON(STORAGE_KEYS.activeCard, meta.cardName);
+}
+function saveDraftMeta() {
+  saveDraftState();
+}
+
+function toggleGuideBox(forceHide) {
+  const card = document.getElementById("guideCard");
+  const hide = forceHide === true ? true : (card.style.display !== "none");
+  card.style.display = hide ? "none" : "block";
+  saveJSON(STORAGE_KEYS.guideHidden, hide);
+}
+
+function getMeta() {
+  return {
+    cardName: document.getElementById("cardName").value.trim() || "Credit Card",
+    statementTotal: document.getElementById("statementTotal").value,
+    dueDate: document.getElementById("dueDate").value,
+    billingCycle: document.getElementById("billingCycle").value.trim(),
+    paidStatus: document.getElementById("paidStatus").value
+  };
+}
+
+function setMeta(m) {
+  if (!m) return;
+  if (m.cardName !== undefined) document.getElementById("cardName").value = m.cardName;
+  if (m.statementTotal !== undefined) document.getElementById("statementTotal").value = m.statementTotal;
+  if (m.dueDate !== undefined) document.getElementById("dueDate").value = m.dueDate;
+  if (m.billingCycle !== undefined) document.getElementById("billingCycle").value = m.billingCycle;
+  if (m.paidStatus !== undefined) document.getElementById("paidStatus").value = m.paidStatus;
+}
+
+function setTextSize(sz) {
+  document.documentElement.classList.remove("size-normal", "size-large", "size-xl");
+  document.documentElement.classList.add("size-" + sz);
+  document.querySelectorAll(".size-btn").forEach(b => b.classList.toggle("active", b.dataset.size === sz));
+  saveJSON(STORAGE_KEYS.size, sz);
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+}
+
+function uid() {
+  return "tx_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+function round2(n) {
+  return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+}
+
+function fmtMoney(n) {
+  const v = round2(n || 0);
+  const abs = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return v < 0 ? `($${abs})` : `$${abs}`;
+}
+
+/* ============================================================================
+   3. MERCHANT NORMALIZATION & AUTO-CATEGORIZER
+   ============================================================================ */
+function normalizeMerchant(desc) {
+  let s = String(desc || "").toUpperCase();
+  s = s.replace(/\b(SQ \*|TST\*|SP \*|PAYPAL \*|PP\*|POS |DEBIT |PURCHASE |CHECKCARD |RECURRING )/g, "");
+  s = s.replace(/#\s*\d+/g, " ");
+  s = s.replace(/\b\d{4,}\b/g, " ");
+  s = s.replace(/\b(CA|USA|US|SANTA CLARITA|VALENCIA|NEWHALL|SAUGUS|CANYON COUNTR|STEVENSON RAN|LOS ANGELES)\b/g, " ");
+  s = s.replace(/[^A-Z0-9&'\-\s]/g, " ");
+  s = s.replace(/\s+/g, " ").trim();
+  const words = s.split(" ").filter(Boolean);
+  return words.slice(0, 3).join(" ") || s.slice(0, 24);
+}
+
+function isLikelyPayment(desc) {
+  const u = String(desc || "").toUpperCase();
+  return /\b(PAYMENT THANK YOU|AUTOMATIC PAYMENT|ONLINE PAYMENT|AUTOPAY|PAYMENT - THANK YOU|PAYMENT RECEIVED|ELECTRONIC PAYMENT|BILL PAY)\b/.test(u);
+}
+
+function autoCategorize(desc) {
+  const norm = normalizeMerchant(desc);
+  const upper = String(desc || "").toUpperCase();
+  // 1. User's own saved rules first (exact normalized match, then substring)
+  if (norm && state.userRules[norm]) return state.userRules[norm];
+  for (const [key, cat] of Object.entries(state.userRules)) {
+    if (key.length >= 3 && (upper.includes(key) || norm.includes(key))) return cat;
+  }
+  // 2. Starter rules
+  for (const [kw, rawCat] of STARTER_RULES) {
+    if (upper.includes(kw)) {
+      return rawCat;
+    }
+  }
+  return "";
+}
+
+function learnMerchantRule(desc, category) {
+  const norm = normalizeMerchant(desc);
+  if (!norm || !category) return null;
+  state.userRules[norm] = category;
+  saveJSON(STORAGE_KEYS.rules, state.userRules);
+  updateRuleCountBadge();
+  return norm;
+}
+
+/* ============================================================================
+   4. CSV, PASTE & PDF PARSING (CHASE, AMEX, CREDIT UNIONS & GENERIC BANKS)
+   ============================================================================ */
+function parseCSVLine(line) {
+  const out = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ',') { out.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+  }
+  out.push(cur.trim());
+  return out;
+}
+
+function parseAmount(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim();
+  if (!s) return NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  if (/CR$/i.test(s)) { neg = true; s = s.replace(/CR$/i, ""); }
+  if (/-$/.test(s)) { neg = true; s = s.slice(0, -1); }
+  s = s.replace(/[$,\s]/g, "");
+  const n = parseFloat(s);
+  if (isNaN(n)) return NaN;
+  return neg ? -Math.abs(n) : n;
+}
+
+function normalizeDateStr(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  // YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  // M/D/YYYY or MM/DD/YY
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
+  if (m) {
+    const mm = m[1].padStart(2, "0");
+    const dd = m[2].padStart(2, "0");
+    let yy = m[3] || String(new Date().getFullYear());
+    if (yy.length === 2) yy = "20" + yy;
+    return `${yy}-${mm}-${dd}`;
+  }
+  return s;
+}
+
+function parseCSVStatement(text, filename) {
+  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim());
+  if (lines.length < 2) return [];
+
+  // Find header row (first row containing date/description/amount/debit)
+  let headerIdx = 0;
+  for (let i = 0; i < Math.min(lines.length, 10); i++) {
+    const lower = lines[i].toLowerCase();
+    if ((lower.includes("date") || lower.includes("posted")) && (lower.includes("description") || lower.includes("merchant") || lower.includes("payee") || lower.includes("amount") || lower.includes("debit"))) {
+      headerIdx = i;
+      break;
+    }
+  }
+  const headers = parseCSVLine(lines[headerIdx]).map(h => h.toLowerCase());
+  const idxDate = headers.findIndex(h => /trans.*date|date|post.*date/.test(h));
+  const idxDesc = headers.findIndex(h => /description|merchant|payee|name|memo/.test(h));
+  const idxAmt = headers.findIndex(h => /^amount$|transaction amount/.test(h));
+  const idxDebit = headers.findIndex(h => /debit|charge|withdrawal/.test(h));
+  const idxCredit = headers.findIndex(h => /credit|deposit/.test(h));
+  const idxType = headers.findIndex(h => /^type$/.test(h));
+
+  const isChase = headers.includes("transaction date") && headers.includes("post date") && headers.includes("type");
+  if (isChase || /chase/i.test(filename || "")) applyCardPreset("Business Visa / Chase", true);
+  else if (/amex|credit.?union/i.test(filename || "")) applyCardPreset("Amex / Credit Union", true);
+
+  const rawRows = [];
+  for (let i = headerIdx + 1; i < lines.length; i++) {
+    const cols = parseCSVLine(lines[i]);
+    if (cols.length < 2) continue;
+    const date = normalizeDateStr(idxDate >= 0 ? cols[idxDate] : cols[0]);
+    const desc = (idxDesc >= 0 ? cols[idxDesc] : cols[1] || "").trim();
+    if (!desc) continue;
+
+    let amt = NaN;
+    if (idxAmt >= 0 && cols[idxAmt]) {
+      amt = parseAmount(cols[idxAmt]);
+    } else if (idxDebit >= 0 || idxCredit >= 0) {
+      const d = idxDebit >= 0 ? parseAmount(cols[idxDebit]) : NaN;
+      const c = idxCredit >= 0 ? parseAmount(cols[idxCredit]) : NaN;
+      if (!isNaN(d) && d !== 0) amt = Math.abs(d);
+      else if (!isNaN(c) && c !== 0) amt = -Math.abs(c);
+    }
+    if (isNaN(amt)) continue;
+
+    const txType = idxType >= 0 ? (cols[idxType] || "").toLowerCase() : "";
+    rawRows.push({ date, desc, amt, txType });
+  }
+
+  // Sign normalization: in Chase CSVs, purchases are NEGATIVE (-149.10) and refunds/payments are POSITIVE (+99.82).
+  // We want CHARGES POSITIVE (+149.10) and REFUNDS NEGATIVE (-99.82) to match monthly Excel sheets!
+  const nonPay = rawRows.filter(r => !isLikelyPayment(r.desc) && r.txType !== "payment");
+  const negCount = nonPay.filter(r => r.amt < 0).length;
+  const posCount = nonPay.filter(r => r.amt > 0).length;
+  const shouldInvert = isChase || (negCount > posCount);
+
+  return rawRows.map(r => {
+    const excluded = isLikelyPayment(r.desc) || r.txType === "payment";
+    const amount = round2(shouldInvert ? -r.amt : r.amt);
+    return {
+      id: uid(),
+      date: r.date,
+      merchant: r.desc,
+      category: excluded ? "" : autoCategorize(r.desc),
+      memo: "",
+      amount,
+      excluded
+    };
+  });
+}
+
+function parsePastedText(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  // If it looks like CSV with commas and header, use CSV parser
+  if (lines.length >= 2 && lines[0].includes(",") && /date|amount|description/i.test(lines[0])) {
+    return parseCSVStatement(text, "");
+  }
+  const out = [];
+  for (const line of lines) {
+    // Match optional date at start + merchant + amount at end
+    const m = line.match(/^(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?)?\s*(.+?)\s+(\(?[-+]?\$?[\d,]+\.\d{2}\)?(?:\s*CR)?)$/i);
+    if (!m) continue;
+    const date = normalizeDateStr(m[1] || "");
+    const desc = m[2].replace(/\t+/g, " ").trim();
+    const amt = parseAmount(m[3]);
+    if (!desc || isNaN(amt)) continue;
+    const excluded = isLikelyPayment(desc);
+    out.push({
+      id: uid(),
+      date,
+      merchant: desc,
+      category: excluded ? "" : autoCategorize(desc),
+      memo: "",
+      amount: round2(amt),
+      excluded
+    });
+  }
+  return out;
+}
+
+async function ensurePdfJs() {
+  if (window.pdfjsLib) return window.pdfjsLib;
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    s.onload = () => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        resolve(window.pdfjsLib);
+      } else reject(new Error("PDF reader failed to initialize."));
+    };
+    s.onerror = () => reject(new Error("PDF reader needs a quick internet connection once (or download a CSV from Chase/Amex for 100% offline import)."));
+    document.head.appendChild(s);
+  });
+}
+
+async function parsePDFStatement(file) {
+  const pdfjs = await ensurePdfJs();
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjs.getDocument({ data: buf }).promise;
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    // Group text items by approximate Y coordinate
+    const rows = new Map();
+    for (const item of tc.items) {
+      const y = Math.round(item.transform[5] / 3) * 3;
+      if (!rows.has(y)) rows.set(y, []);
+      rows.get(y).push({ x: item.transform[4], str: item.str });
+    }
+    const sortedYs = Array.from(rows.keys()).sort((a, b) => b - a);
+    for (const y of sortedYs) {
+      const row = rows.get(y).sort((a, b) => a.x - b.x).map(i => i.str).join(" ").replace(/\s+/g, " ").trim();
+      if (row) lines.push(row);
+    }
+  }
+
+  const fullText = lines.join("\n");
+  if (/chase/i.test(fullText)) applyCardPreset("Business Visa / Chase", true);
+  else if (/amex|credit.?union/i.test(fullText)) applyCardPreset("Amex / Credit Union", true);
+
+  // Try to detect New Balance / Statement Balance
+  const balMatch = fullText.match(/(?:New Balance|Statement Balance|Total New Balance)[^\d$-]{0,20}\$?([\d,]+\.\d{2})/i);
+  if (balMatch && !document.getElementById("statementTotal").value) {
+    document.getElementById("statementTotal").value = balMatch[1].replace(/,/g, "");
+  }
+
+  const txs = [];
+  for (const line of lines) {
+    // Skip summary/total lines
+    if (/^(New Balance|Previous Balance|Minimum Payment|Opening|Closing|Total |Purchases|Payments and Credits|Fees Charged|Interest Charged)/i.test(line)) continue;
+    // Match MM/DD (optional second MM/DD) DESCRIPTION AMOUNT (supports -99.82, 99.82-, (99.82), 99.82 CR)
+    const m = line.match(/^(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s+(?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\s+)?(.+?)\s+(\(?-?\$?[\d,]+\.\d{2}-?\)?(?:\s*CR)?)$/i);
+    if (!m) continue;
+    const date = normalizeDateStr(m[1]);
+    const desc = m[2].trim();
+    const amt = parseAmount(m[3]);
+    if (!desc || isNaN(amt) || desc.length < 2) continue;
+    const excluded = isLikelyPayment(desc);
+    txs.push({
+      id: uid(),
+      date,
+      merchant: desc,
+      category: excluded ? "" : autoCategorize(desc),
+      memo: "",
+      amount: round2(amt),
+      excluded
+    });
+  }
+  return txs;
+}
+
+/* ============================================================================
+   5. UI INTERACTIONS
+   ============================================================================ */
+function applyCardPreset(name, silent) {
+  // Save current card's draft before switching
+  if (!silent) saveDraftState();
+  document.getElementById("cardName").value = name;
+  if (!silent && state.draftsByCard[name]) {
+    const saved = state.draftsByCard[name];
+    setMeta(saved.meta);
+    state.transactions = Array.isArray(saved.transactions) ? saved.transactions : [];
+    renderAll();
+    toast(`Loaded saved workspace for ${name}`);
+    return;
+  }
+  if (!silent) {
+    document.getElementById("statementTotal").value = "";
+    document.getElementById("billingCycle").value = "";
+    state.transactions = [];
+    renderAll();
+    toast(`Switched to ${name} (ready for statement)`);
+  }
+  saveDraftMeta();
+}
+
+function switchInputMode(mode) {
+  ["file", "paper", "paste"].forEach(m => {
+    document.getElementById("mode-" + m).style.display = (m === mode) ? "block" : "none";
+  });
+  document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+}
+
+async function handleFileSelect(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  await processDroppedFile(file);
+  ev.target.value = "";
+}
+
+async function processDroppedFile(file) {
+  try {
+    let txs = [];
+    if (/\.pdf$/i.test(file.name)) {
+      toast("Reading PDF statement privately in your browser...");
+      txs = await parsePDFStatement(file);
+    } else {
+      const txt = await file.text();
+      txs = parseCSVStatement(txt, file.name);
+    }
+    if (!txs.length) {
+      toast("No transaction rows found in that file. Try CSV export or Paste mode.");
+      return;
+    }
+    state.transactions = txs;
+    // If statement balance is blank, leave it editable so the user enters the exact statement total to verify
+    saveDraftState();
+    renderAll();
+    const autoCount = txs.filter(t => !t.excluded && t.category).length;
+    const activeCount = txs.filter(t => !t.excluded).length;
+    toast(`Loaded ${activeCount} transactions (${autoCount} auto-sorted).`);
+  } catch (err) {
+    toast(err.message || "Could not read file.");
+  }
+}
+
+function importPastedLines() {
+  const raw = document.getElementById("pasteBox").value;
+  const txs = parsePastedText(raw);
+  if (!txs.length) {
+    toast("No valid lines detected. Include merchant name and dollar amount on each line.");
+    return;
+  }
+  state.transactions = state.transactions.concat(txs);
+  document.getElementById("pasteBox").value = "";
+  saveDraftState();
+  renderAll();
+  toast(`Added ${txs.length} pasted lines.`);
+}
+
+function suggestManualCategory() {
+  const m = document.getElementById("manMerchant").value;
+  const cat = autoCategorize(m);
+  if (cat) document.getElementById("manCategory").value = cat;
+}
+
+function addManualRow() {
+  const date = document.getElementById("manDate").value;
+  const merchant = document.getElementById("manMerchant").value.trim();
+  const amt = parseFloat(document.getElementById("manAmount").value);
+  const category = document.getElementById("manCategory").value.trim();
+  if (!merchant || isNaN(amt)) {
+    toast("Enter a merchant name and dollar amount first.");
+    return;
+  }
+  if (category) {
+    ensureCategoryExists(category);
+    learnMerchantRule(merchant, category);
+  }
+  state.transactions.unshift({
+    id: uid(),
+    date,
+    merchant,
+    category,
+    memo: "",
+    amount: round2(amt),
+    excluded: false
+  });
+  document.getElementById("manMerchant").value = "";
+  document.getElementById("manAmount").value = "";
+  document.getElementById("manCategory").value = "";
+  document.getElementById("manMerchant").focus();
+  saveDraftState();
+  renderAll();
+}
+
+function flipAllSigns() {
+  state.transactions.forEach(t => { t.amount = round2(-t.amount); });
+  saveDraftState();
+  renderAll();
+  toast("Flipped +/- signs on all rows.");
+}
+
+function rerunAutoCategorize() {
+  let filled = 0;
+  state.transactions.forEach(t => {
+    if (!t.excluded && !t.category) {
+      const c = autoCategorize(t.merchant);
+      if (c) { t.category = c; filled++; }
+    }
+  });
+  saveDraftState();
+  renderAll();
+  toast(filled ? `Auto-sorted ${filled} more rows.` : "All known merchants are already sorted.");
+}
+
+function clearStatement() {
+  if (state.transactions.length && !confirm("Clear the current statement to start a fresh month? (Your saved merchant rules and categories stay safe.)")) return;
+  state.transactions = [];
+  document.getElementById("statementTotal").value = "";
+  document.getElementById("billingCycle").value = "";
+  saveDraftState();
+  renderAll();
+  toast("Cleared for a fresh month. Merchant rules preserved.");
+}
+
+function setFilter(f) {
+  state.filter = f;
+  document.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
+  renderTable();
+}
+
+function ensureCategoryExists(cat) {
+  const clean = String(cat || "").trim();
+  if (!clean) return;
+  if (!state.categories.includes(clean)) {
+    state.categories.push(clean);
+    state.categories.sort((a, b) => a.localeCompare(b));
+    saveJSON(STORAGE_KEYS.cats, state.categories);
+    populateDatalist();
+  }
+}
+
+function setRowCategory(txId, cat) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx) return;
+  const clean = String(cat || "").trim();
+  tx.category = clean;
+  if (clean) {
+    ensureCategoryExists(clean);
+    learnMerchantRule(tx.merchant, clean);
+  }
+  saveDraftState();
+  renderAll();
+}
+
+function applyCategoryToSimilar(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx || !tx.category) return;
+  const norm = normalizeMerchant(tx.merchant);
+  let count = 0;
+  state.transactions.forEach(t => {
+    if (!t.excluded && t.id !== tx.id && normalizeMerchant(t.merchant) === norm && t.category !== tx.category) {
+      t.category = tx.category;
+      count++;
+    }
+  });
+  saveDraftState();
+  renderAll();
+  toast(`Applied "${tx.category}" to ${count} matching ${norm} charge${count === 1 ? "" : "s"}.`);
+}
+
+function setRowMemo(txId, val) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx) return;
+  tx.memo = val;
+  saveDraftState();
+}
+
+function toggleExclude(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx) return;
+  tx.excluded = !tx.excluded;
+  saveDraftState();
+  renderAll();
+}
+
+function deleteRow(txId) {
+  state.transactions = state.transactions.filter(t => t.id !== txId);
+  saveDraftState();
+  renderAll();
+}
+
+/* ============================================================================
+   6. SPLIT TRANSACTION MODAL
+   ============================================================================ */
+function openSplitModal(txId) {
+  const tx = state.transactions.find(t => t.id === txId);
+  if (!tx) return;
+  state.splitTxId = txId;
+  document.getElementById("splitSubtitle").textContent = `${tx.merchant} (${fmtMoney(tx.amount)})`;
+  const container = document.getElementById("splitRows");
+  container.innerHTML = "";
+  const half = round2(tx.amount / 2);
+  const rest = round2(tx.amount - half);
+  appendSplitRowEl(tx.category || "", half, tx.memo || "");
+  appendSplitRowEl("", rest, "");
+  updateSplitRemaining();
+  document.getElementById("splitModal").classList.add("open");
+}
+
+function appendSplitRowEl(cat, amt, memo) {
+  const div = document.createElement("div");
+  div.className = "inline-row";
+  div.style.marginBottom = "10px";
+  div.innerHTML = `
+    <input type="text" class="sp-cat" list="qbCatDatalist" value="${escAttr(cat)}" placeholder="QuickBooks Category" style="flex:2">
+    <input type="text" class="sp-memo" value="${escAttr(memo)}" placeholder="Memo (optional)" style="flex:1">
+    <input type="number" step="0.01" class="sp-amt" value="${amt}" oninput="updateSplitRemaining()" style="width:130px">
+    <button type="button" class="btn btn-danger-outline btn-small" onclick="this.parentElement.remove(); updateSplitRemaining();">X</button>
+  `;
+  document.getElementById("splitRows").appendChild(div);
+}
+
+function addSplitLine() {
+  appendSplitRowEl("", 0, "");
+  updateSplitRemaining();
+}
+
+function updateSplitRemaining() {
+  const tx = state.transactions.find(t => t.id === state.splitTxId);
+  if (!tx) return;
+  const amts = Array.from(document.querySelectorAll("#splitRows .sp-amt")).map(el => parseFloat(el.value) || 0);
+  const sum = round2(amts.reduce((a, b) => a + b, 0));
+  const diff = round2(tx.amount - sum);
+  const el = document.getElementById("splitRemaining");
+  if (Math.abs(diff) < 0.005) {
+    el.innerHTML = `<span class="badge badge-ok">Matches ${fmtMoney(tx.amount)}</span>`;
+  } else {
+    el.innerHTML = `<span class="badge badge-err">Remaining: ${fmtMoney(diff)}</span>`;
+  }
+}
+
+function saveSplitModal() {
+  const idx = state.transactions.findIndex(t => t.id === state.splitTxId);
+  if (idx < 0) return;
+  const orig = state.transactions[idx];
+  const rows = Array.from(document.querySelectorAll("#splitRows > div")).map(div => ({
+    category: div.querySelector(".sp-cat").value.trim(),
+    memo: div.querySelector(".sp-memo").value.trim(),
+    amount: round2(parseFloat(div.querySelector(".sp-amt").value) || 0)
+  })).filter(r => Math.abs(r.amount) > 0.0001);
+
+  const sum = round2(rows.reduce((a, b) => a + b.amount, 0));
+  if (Math.abs(sum - orig.amount) > 0.009) {
+    toast("Split amounts must add up to the original charge total.");
+    return;
+  }
+  const replacements = rows.map((r, i) => {
+    if (r.category) ensureCategoryExists(r.category);
+    return {
+      id: uid(),
+      date: orig.date,
+      merchant: `${orig.merchant} (Split ${i+1}/${rows.length})`,
+      category: r.category,
+      memo: r.memo,
+      amount: r.amount,
+      excluded: false
+    };
+  });
+  state.transactions.splice(idx, 1, ...replacements);
+  closeSplitModal();
+  saveDraftState();
+  renderAll();
+  toast(`Split into ${replacements.length} lines.`);
+}
+
+function closeSplitModal() {
+  document.getElementById("splitModal").classList.remove("open");
+  state.splitTxId = null;
+}
+
+/* ============================================================================
+   7. SETTINGS / RULES / BACKUP MODAL
+   ============================================================================ */
+function openSettingsModal() {
+  renderSettingsLists();
+  document.getElementById("settingsModal").classList.add("open");
+}
+function closeSettingsModal() {
+  document.getElementById("settingsModal").classList.remove("open");
+}
+function renderSettingsLists() {
+  const rulesEl = document.getElementById("rulesList");
+  const entries = Object.entries(state.userRules).sort((a, b) => a[0].localeCompare(b[0]));
+  if (!entries.length) {
+    rulesEl.innerHTML = `<div style="padding:10px; color:var(--ink-soft)">No custom rules learned yet. Pick any category in the table and it saves here automatically.</div>`;
+  } else {
+    rulesEl.innerHTML = entries.map(([k, v]) => `
+      <div class="inline-row" style="justify-content:space-between; padding:6px 8px; border-bottom:1px solid #F1F5F9;">
+        <div><strong>${escHTML(k)}</strong> &rarr; ${escHTML(v)}</div>
+        <button class="btn btn-danger-outline btn-small" onclick="deleteUserRule('${escAttr(k)}')">Remove</button>
+      </div>
+    `).join("");
+  }
+  document.getElementById("totalCatCount").textContent = state.categories.length;
+  document.getElementById("catsList").innerHTML = state.categories.map(c => `<div style="padding:4px 6px; border-bottom:1px solid #F1F5F9;">${escHTML(c)}</div>`).join("");
+}
+
+function deleteUserRule(key) {
+  delete state.userRules[key];
+  saveJSON(STORAGE_KEYS.rules, state.userRules);
+  updateRuleCountBadge();
+  renderSettingsLists();
+}
+
+function addCustomCategory() {
+  const inp = document.getElementById("newCatInput");
+  const v = inp.value.trim();
+  if (!v) return;
+  ensureCategoryExists(v);
+  inp.value = "";
+  renderSettingsLists();
+  toast(`Added category "${v}"`);
+}
+
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify({ categories: state.categories, userRules: state.userRules }, null, 2)], { type: "application/json" });
+  downloadBlob(blob, "QuickBooks-Card-Sorter-Rules-Backup.json");
+  toast("Downloaded rules & categories backup.");
+}
+
+async function importBackupJSON(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (Array.isArray(data.categories)) {
+      state.categories = Array.from(new Set([...state.categories, ...data.categories])).sort();
+      saveJSON(STORAGE_KEYS.cats, state.categories);
+    }
+    if (data.userRules && typeof data.userRules === "object") {
+      state.userRules = { ...state.userRules, ...data.userRules };
+      saveJSON(STORAGE_KEYS.rules, state.userRules);
+    }
+    populateDatalist();
+    updateRuleCountBadge();
+    renderSettingsLists();
+    toast("Backup restored!");
+  } catch {
+    toast("Could not read that backup file.");
+  }
+  ev.target.value = "";
+}
+
+function updateRuleCountBadge() {
+  document.getElementById("ruleCountBadge").textContent = Object.keys(state.userRules).length;
+}
+
+/* ============================================================================
+   8. RENDERING (RECONCILIATION, SEARCHABLE DROPDOWNS, SUMMARY GRID)
+   ============================================================================ */
+function escHTML(s) {
+  return String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+}
+function escAttr(s) {
+  return escHTML(s).replace(/'/g, "&#39;");
+}
+
+function populateDatalist() {
+  const dl = document.getElementById("qbCatDatalist");
+  dl.innerHTML = state.categories.map(c => `<option value="${escAttr(c)}"></option>`).join("");
+}
+
+function getActiveTransactions() {
+  return state.transactions.filter(t => !t.excluded);
+}
+
+function getCategorySummary() {
+  const active = getActiveTransactions();
+  const map = new Map();
+  for (const t of active) {
+    const key = t.category || "Uncategorized";
+    if (!map.has(key)) map.set(key, { category: key, items: [], total: 0 });
+    const g = map.get(key);
+    g.items.push(t);
+    g.total = round2(g.total + t.amount);
+  }
+  return Array.from(map.values()).sort((a, b) => {
+    if (a.category === "Uncategorized") return -1;
+    if (b.category === "Uncategorized") return 1;
+    return b.total - a.total;
+  });
+}
+
+function renderAll() {
+  renderReconciliation();
+  renderTable();
+  renderSummary();
+}
+
+function renderReconciliation() {
+  const active = getActiveTransactions();
+  const uncat = active.filter(t => !t.category);
+  const excl = state.transactions.filter(t => t.excluded);
+  const computed = round2(active.reduce((a, b) => a + b.amount, 0));
+  const rawStmt = document.getElementById("statementTotal").value;
+  const hasStmt = rawStmt !== "" && !isNaN(parseFloat(rawStmt));
+  const stmtVal = hasStmt ? round2(parseFloat(rawStmt)) : null;
+
+  document.getElementById("statTxCount").textContent = active.length;
+  document.getElementById("statComputedTotal").textContent = fmtMoney(computed);
+  document.getElementById("statStatementTotal").textContent = hasStmt ? fmtMoney(stmtVal) : "Enter Above";
+
+  document.getElementById("cntAll").textContent = active.length;
+  document.getElementById("cntUncat").textContent = uncat.length;
+  document.getElementById("cntCat").textContent = active.length - uncat.length;
+  document.getElementById("cntExcl").textContent = excl.length;
+
+  const badgeWrap = document.getElementById("reconBadgeWrap");
+  if (!active.length) {
+    badgeWrap.innerHTML = `<span class="badge badge-warn">Ready for Statement</span>`;
+  } else if (!hasStmt) {
+    badgeWrap.innerHTML = `<span class="badge badge-warn">Enter Statement Balance to Reconcile</span>`;
+  } else {
+    const diff = round2(computed - stmtVal);
+    if (Math.abs(diff) < 0.005) {
+      badgeWrap.innerHTML = `<span class="badge badge-ok">BALANCED $0.00</span>`;
+    } else {
+      badgeWrap.innerHTML = `<span class="badge badge-err">Off by ${fmtMoney(diff)}</span>`;
+    }
+  }
+
+  const uncatWrap = document.getElementById("uncatBadgeWrap");
+  if (uncat.length > 0) {
+    uncatWrap.innerHTML = `<button class="btn btn-warn btn-small" onclick="setFilter('uncat')">${uncat.length} Need${uncat.length === 1 ? "s" : ""} Category</button>`;
+  } else if (active.length > 0) {
+    uncatWrap.innerHTML = `<span class="badge badge-ok">100% Categorized</span>`;
+  } else {
+    uncatWrap.innerHTML = "";
+  }
+}
+
+function renderTable() {
+  const tbody = document.getElementById("txBody");
+  const q = document.getElementById("searchTx").value.trim().toLowerCase();
+
+  let list = state.transactions.filter(t => {
+    if (state.filter === "all" && t.excluded) return false;
+    if (state.filter === "uncat" && (t.excluded || t.category)) return false;
+    if (state.filter === "cat" && (t.excluded || !t.category)) return false;
+    if (state.filter === "excluded" && !t.excluded) return false;
+    if (q) {
+      const hay = `${t.date} ${t.merchant} ${t.category} ${t.memo} ${t.amount}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:28px; color:var(--ink-soft);">
+      ${state.transactions.length ? "No transactions match this filter." : "No transactions loaded yet. Drop a Chase, Amex, or credit union CSV/PDF above, or click <strong>Try Sample Statement</strong>."}
+    </td></tr>`;
+    return;
+  }
+
+  // Count how many other active rows share the same normalized merchant without this category
+  const active = getActiveTransactions();
+
+  tbody.innerHTML = list.map(t => {
+    const norm = normalizeMerchant(t.merchant);
+    const similarOther = (!t.excluded && t.category)
+      ? active.filter(o => o.id !== t.id && normalizeMerchant(o.merchant) === norm && o.category !== t.category).length
+      : 0;
+    const trClass = t.excluded ? "excluded" : (!t.category ? "uncat" : "");
+    return `
+      <tr class="${trClass}" data-id="${t.id}">
+        <td style="white-space:nowrap">${escHTML(t.date || "")}</td>
+        <td class="desc-cell">
+          <div class="merchant-main">${escHTML(t.merchant)}</div>
+          ${t.excluded ? '<div class="merchant-sub">Excluded (Payment / Ignored)</div>' : ''}
+        </td>
+        <td>
+          ${t.excluded ? '<span style="color:var(--ink-soft); font-size:0.85em">Excluded</span>' : `
+            <div class="cat-combo">
+              <input type="text"
+                class="cat-input ${t.category ? "" : "is-empty"}"
+                value="${escAttr(t.category)}"
+                placeholder="Click or type category..."
+                onfocus="openCatDropdown(this, '${t.id}')"
+                oninput="filterCatDropdown(this, '${t.id}')"
+                onkeydown="handleCatKey(event, this, '${t.id}')"
+                onblur="scheduleCloseDropdown(this)">
+              ${t.category ? `<button type="button" class="cat-clear" title="Clear" onmousedown="event.preventDefault(); setRowCategory('${t.id}', '')">&times;</button>` : ""}
+              <div class="cat-dropdown"></div>
+            </div>
+            ${similarOther > 0 ? `<button type="button" class="apply-similar" onclick="applyCategoryToSimilar('${t.id}')">Apply to ${similarOther} more "${escHTML(norm)}"</button>` : ""}
+          `}
+        </td>
+        <td>
+          ${t.excluded ? "" : `<input type="text" value="${escAttr(t.memo)}" placeholder="e.g. Gift note" style="padding:7px 9px; font-size:0.86em" onchange="setRowMemo('${t.id}', this.value)">`}
+        </td>
+        <td class="amt ${t.amount < 0 ? "refund" : ""}">${fmtMoney(t.amount)}</td>
+        <td class="no-print" style="white-space:nowrap">
+          ${t.excluded
+            ? `<button class="btn btn-outline btn-small" onclick="toggleExclude('${t.id}')">Include</button>`
+            : `<button class="btn btn-outline btn-small" onclick="openSplitModal('${t.id}')">Split</button>
+               <button class="btn btn-outline btn-small" onclick="toggleExclude('${t.id}')" title="Exclude payment/duplicate">Hide</button>`}
+          <button class="btn btn-danger-outline btn-small" onclick="deleteRow('${t.id}')" title="Delete line">&times;</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function openCatDropdown(input, txId) {
+  renderCatDropdownOptions(input, txId, "");
+  input.parentElement.querySelector(".cat-dropdown").classList.add("open");
+}
+function filterCatDropdown(input, txId) {
+  renderCatDropdownOptions(input, txId, input.value);
+  input.parentElement.querySelector(".cat-dropdown").classList.add("open");
+}
+function renderCatDropdownOptions(input, txId, query) {
+  const dd = input.parentElement.querySelector(".cat-dropdown");
+  const q = String(query || "").trim().toLowerCase();
+  // Put categories already used in this statement at the top when query is empty
+  const usedSet = new Set(getActiveTransactions().map(t => t.category).filter(Boolean));
+  let matches = state.categories.filter(c => !q || c.toLowerCase().includes(q));
+  if (!q) {
+    const used = matches.filter(c => usedSet.has(c));
+    const rest = matches.filter(c => !usedSet.has(c));
+    matches = [...used, ...rest];
+  }
+  let html = matches.slice(0, 60).map((c, i) => `
+    <div class="cat-opt ${i === 0 ? "hi" : ""}" onmousedown="event.preventDefault(); setRowCategory('${txId}', '${escAttr(c)}')">${escHTML(c)}</div>
+  `).join("");
+  if (q && !state.categories.some(c => c.toLowerCase() === q)) {
+    html += `<div class="cat-opt cat-opt-new" onmousedown="event.preventDefault(); setRowCategory('${txId}', '${escAttr(query.trim())}')">+ Create &amp; use "${escHTML(query.trim())}"</div>`;
+  }
+  if (!html) html = `<div class="cat-opt" style="color:var(--ink-soft)">Type a new category name to add it</div>`;
+  dd.innerHTML = html;
+}
+function handleCatKey(ev, input, txId) {
+  const dd = input.parentElement.querySelector(".cat-dropdown");
+  const opts = Array.from(dd.querySelectorAll(".cat-opt"));
+  if (!opts.length) return;
+  let idx = opts.findIndex(o => o.classList.contains("hi"));
+  if (ev.key === "ArrowDown") {
+    ev.preventDefault();
+    if (idx >= 0) opts[idx].classList.remove("hi");
+    idx = (idx + 1) % opts.length;
+    opts[idx].classList.add("hi");
+    opts[idx].scrollIntoView({ block: "nearest" });
+  } else if (ev.key === "ArrowUp") {
+    ev.preventDefault();
+    if (idx >= 0) opts[idx].classList.remove("hi");
+    idx = (idx - 1 + opts.length) % opts.length;
+    opts[idx].classList.add("hi");
+    opts[idx].scrollIntoView({ block: "nearest" });
+  } else if (ev.key === "Enter") {
+    ev.preventDefault();
+    const target = opts[Math.max(0, idx)];
+    if (target) target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  } else if (ev.key === "Escape") {
+    dd.classList.remove("open");
+    input.blur();
+  }
+}
+function scheduleCloseDropdown(input) {
+  setTimeout(() => {
+    const dd = input.parentElement && input.parentElement.querySelector(".cat-dropdown");
+    if (dd) dd.classList.remove("open");
+  }, 150);
+}
+
+function renderSummary() {
+  const grid = document.getElementById("summaryGrid");
+  const groups = getCategorySummary();
+  if (!groups.length) {
+    grid.innerHTML = `<div style="color:var(--ink-soft)">Monthly category totals will appear here as soon as transactions are loaded.</div>`;
+    return;
+  }
+  grid.innerHTML = groups.map(g => `
+    <div class="sum-tile" style="${g.category === "Uncategorized" ? "border-color:#FDBA74; background:#FFF7ED;" : ""}">
+      <div>
+        <div class="sum-name">${escHTML(g.category)}</div>
+        <div class="sum-count">${g.items.length} ${g.items.length === 1 ? "charge" : "charges"}</div>
+      </div>
+      <div class="sum-total" style="${g.total < 0 ? "color:var(--ok)" : ""}">${fmtMoney(g.total)}</div>
+    </div>
+  `).join("");
+}
+
+/* ============================================================================
+   9. PURE-JS GENUINE EXCEL (.XLSX) GENERATOR (ZERO DEPENDENCIES, LIVE FORMULAS)
+   ============================================================================ */
+function colLetter(n) { // 1-indexed
+  let s = "";
+  while (n > 0) {
+    const r = (n - 1) % 26;
+    s = String.fromCharCode(65 + r) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+function xmlEsc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function safeSheetName(name) {
+  return String(name || "Statement").replace(/[:\\\/\?\*\[\]]/g, " ").replace(/\s+/g, " ").trim().slice(0, 31) || "Statement";
+}
+function shortColumnHeader(cat, memoSet) {
+  if (!document.getElementById("shortLabelsOpt").checked) return cat;
+  let base = SHORT_LABELS[cat] || (cat.includes(":") ? cat.split(":").pop().trim() : cat);
+  if (memoSet && memoSet.size === 1) {
+    const onlyMemo = Array.from(memoSet)[0];
+    if (onlyMemo && onlyMemo.length <= 14) base = `${base} - ${onlyMemo}`;
+  }
+  return base;
+}
+
+/* Minimal rock-solid ZIP writer (Method 0 STORE + CRC32) */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZip(files) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const dataBytes = (f.data instanceof Uint8Array) ? f.data : enc.encode(f.data);
+    const crc = crc32(dataBytes);
+
+    const lh = new ArrayBuffer(30 + nameBytes.length);
+    const lv = new DataView(lh);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8
+    lv.setUint16(8, 0, true); // STORE
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x5A21, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    new Uint8Array(lh, 30).set(nameBytes);
+
+    localParts.push(new Uint8Array(lh), dataBytes);
+
+    const ch = new ArrayBuffer(46 + nameBytes.length);
+    const cv = new DataView(ch);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x5A21, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    new Uint8Array(ch, 46).set(nameBytes);
+
+    centralParts.push(new Uint8Array(ch));
+    offset += 30 + nameBytes.length + dataBytes.length;
+  }
+
+  const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
+  const eocd = new ArrayBuffer(22);
+  const ev = new DataView(eocd);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+}
+
+function cellStr(ref, val, style = 0) {
+  return `<c r="${ref}" t="inlineStr" s="${style}"><is><t>${xmlEsc(val)}</t></is></c>`;
+}
+function cellNum(ref, val, style = 2) {
+  return `<c r="${ref}" s="${style}"><v>${round2(val)}</v></c>`;
+}
+function cellFormula(ref, formula, cachedVal, style = 3) {
+  return `<c r="${ref}" s="${style}"><f>${xmlEsc(formula)}</f><v>${round2(cachedVal)}</v></c>`;
+}
+
+function buildXlsxBlob() {
+  const meta = getMeta();
+  const active = getActiveTransactions();
+  const groups = getCategorySummary();
+  const computedTotal = round2(active.reduce((a, b) => a + b.amount, 0));
+  const stmtTotal = (meta.statementTotal !== "" && !isNaN(parseFloat(meta.statementTotal))) ? round2(parseFloat(meta.statementTotal)) : computedTotal;
+
+  const tab1Name = safeSheetName(`${meta.cardName}${meta.billingCycle ? " " + meta.billingCycle : ""}`);
+  const tab1Quoted = `'${tab1Name.replace(/'/g, "''")}'`;
+
+  /* ---- SHEET 1: STANDARD MONTHLY COLUMN LAYOUT ---- */
+  const maxItems = Math.max(1, ...groups.map(g => g.items.length));
+  const totalRowMap = new Map(); // category -> { colRef, totalRow }
+  const sheet1Rows = [];
+
+  // Row 1: Statement Header (Card, Status, Statement Total, Due Date, Billing Cycle)
+  const r1Cells = [
+    cellStr("A1", meta.cardName, 4),
+    cellStr("B1", meta.paidStatus, 1),
+    cellNum("C1", stmtTotal, 3),
+    cellStr("D1", meta.dueDate || "", 6),
+    cellStr("E1", meta.billingCycle || "", 6)
+  ];
+  sheet1Rows.push(`<row r="1">${r1Cells.join("")}</row>`);
+
+  // Row 2: Category column headers
+  const r2Cells = groups.map((g, idx) => {
+    const col = colLetter(idx + 1);
+    const memoSet = new Set(g.items.map(i => i.memo.trim()).filter(Boolean));
+    return cellStr(`${col}2`, shortColumnHeader(g.category, memoSet), 1);
+  });
+  sheet1Rows.push(`<row r="2">${r2Cells.join("")}</row>`);
+
+  // Rows 3..(maxItems + 3): Individual amounts + column SUM directly under each column's last item (matching standard monthly sheet!)
+  const maxRow = maxItems + 3;
+  for (let r = 3; r <= maxRow; r++) {
+    const cells = [];
+    groups.forEach((g, idx) => {
+      const col = colLetter(idx + 1);
+      const itemIdx = r - 3;
+      if (itemIdx < g.items.length) {
+        cells.push(cellNum(`${col}${r}`, g.items[itemIdx].amount, 2));
+      } else if (itemIdx === g.items.length) {
+        const lastDataRow = 2 + g.items.length;
+        const ref = `${col}${r}`;
+        totalRowMap.set(g.category, ref);
+        if (g.items.length === 1) {
+          cells.push(cellFormula(ref, `${col}3`, g.total, 3));
+        } else {
+          cells.push(cellFormula(ref, `SUM(${col}3:${col}${lastDataRow})`, g.total, 3));
+        }
+      }
+    });
+    if (cells.length) sheet1Rows.push(`<row r="${r}">${cells.join("")}</row>`);
+  }
+
+  const cols1 = groups.map((_, i) => `<col min="${i+1}" max="${i+1}" width="18" customWidth="1"/>`).join("");
+  const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>${cols1 || '<col min="1" max="5" width="18" customWidth="1"/>'}</cols>
+  <sheetData>${sheet1Rows.join("")}</sheetData>
+</worksheet>`;
+
+  /* ---- SHEET 2: QUICKBOOKS SUMMARY (LINKED TO TAB 1) ---- */
+  const s2Rows = [];
+  s2Rows.push(`<row r="1">${cellStr("A1", `${meta.cardName} - QuickBooks Category Summary`, 4)}${cellStr("C1", meta.billingCycle || "", 6)}</row>`);
+  s2Rows.push(`<row r="3">${cellStr("A3", "QuickBooks Category", 1)}${cellStr("B3", "Charges", 1)}${cellStr("C3", "Category Total", 1)}</row>`);
+  groups.forEach((g, idx) => {
+    const r = 4 + idx;
+    const t1Ref = totalRowMap.get(g.category);
+    s2Rows.push(`<row r="${r}">${cellStr(`A${r}`, g.category, 0)}${cellNum(`B${r}`, g.items.length, 6)}${cellFormula(`C${r}`, `${tab1Quoted}!${t1Ref}`, g.total, 2)}</row>`);
+  });
+  const sumRow = 4 + groups.length;
+  const lastCatRow = sumRow - 1;
+  s2Rows.push(`<row r="${sumRow}">${cellStr(`A${sumRow}`, "Total Categorized", 1)}${cellFormula(`B${sumRow}`, `SUM(B4:B${lastCatRow})`, active.length, 6)}${cellFormula(`C${sumRow}`, `SUM(C4:C${lastCatRow})`, computedTotal, 3)}</row>`);
+  const stmtRow = sumRow + 1;
+  s2Rows.push(`<row r="${stmtRow}">${cellStr(`A${stmtRow}`, "Statement Balance", 0)}${cellNum(`C${stmtRow}`, stmtTotal, 2)}</row>`);
+  const diffRow = sumRow + 2;
+  const diffVal = round2(computedTotal - stmtTotal);
+  s2Rows.push(`<row r="${diffRow}">${cellStr(`A${diffRow}`, "Reconciliation Difference (Goal: $0.00)", 1)}${cellFormula(`C${diffRow}`, `C${sumRow}-C${stmtRow}`, diffVal, Math.abs(diffVal) < 0.005 ? 5 : 3)}</row>`);
+
+  const sheet2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="46" customWidth="1"/>
+    <col min="2" max="2" width="12" customWidth="1"/>
+    <col min="3" max="3" width="18" customWidth="1"/>
+  </cols>
+  <sheetData>${s2Rows.join("")}</sheetData>
+</worksheet>`;
+
+  /* ---- SHEET 3: ALL TRANSACTIONS AUDIT LOG ---- */
+  const s3Rows = [];
+  s3Rows.push(`<row r="1">${cellStr("A1", "Date", 1)}${cellStr("B1", "Merchant / Description", 1)}${cellStr("C1", "QuickBooks Category", 1)}${cellStr("D1", "Memo", 1)}${cellStr("E1", "Amount", 1)}</row>`);
+  active.forEach((t, idx) => {
+    const r = 2 + idx;
+    s3Rows.push(`<row r="${r}">${cellStr(`A${r}`, t.date || "", 6)}${cellStr(`B${r}`, t.merchant, 0)}${cellStr(`C${r}`, t.category || "Uncategorized", 0)}${cellStr(`D${r}`, t.memo || "", 0)}${cellNum(`E${r}`, t.amount, 2)}</row>`);
+  });
+  const s3Tot = 2 + active.length;
+  s3Rows.push(`<row r="${s3Tot}">${cellStr(`D${s3Tot}`, "Total", 1)}${cellFormula(`E${s3Tot}`, `SUM(E2:E${s3Tot - 1})`, computedTotal, 3)}</row>`);
+
+  const sheet3Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="14" customWidth="1"/>
+    <col min="2" max="2" width="38" customWidth="1"/>
+    <col min="3" max="3" width="42" customWidth="1"/>
+    <col min="4" max="4" width="20" customWidth="1"/>
+    <col min="5" max="5" width="15" customWidth="1"/>
+  </cols>
+  <sheetData>${s3Rows.join("")}</sheetData>
+</worksheet>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="1">
+    <numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0.00;(&quot;$&quot;#,##0.00);&quot;-&quot;"/>
+  </numFmts>
+  <fonts count="4">
+    <font><sz val="12"/><name val="Calibri"/></font>
+    <font><b/><sz val="12"/><name val="Calibri"/></font>
+    <font><b/><sz val="14"/><color rgb="FF131B2E"/><name val="Calibri"/></font>
+    <font><b/><sz val="12"/><color rgb="FF065F46"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="4">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEFECE3"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/></patternFill></fill>
+  </fills>
+  <borders count="3">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border><left/><right/><top/><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border>
+    <border><left/><right/><top style="thin"><color rgb="FF131B2E"/></top><bottom style="double"><color rgb="FF131B2E"/></bottom><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="7">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0"/>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="164" fontId="1" fillId="0" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+    <xf numFmtId="164" fontId="3" fillId="3" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment horizontal="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="${xmlEsc(tab1Name)}" sheetId="1" r:id="rId1"/>
+    <sheet name="QuickBooks Summary" sheetId="2" r:id="rId2"/>
+    <sheet name="All Transactions" sheetId="3" r:id="rId3"/>
+  </sheets>
+</workbook>`;
+
+  const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+  return buildZip([
+    { name: "[Content_Types].xml", data: contentTypesXml },
+    { name: "_rels/.rels", data: rootRelsXml },
+    { name: "xl/workbook.xml", data: workbookXml },
+    { name: "xl/_rels/workbook.xml.rels", data: wbRelsXml },
+    { name: "xl/styles.xml", data: stylesXml },
+    { name: "xl/worksheets/sheet1.xml", data: sheet1Xml },
+    { name: "xl/worksheets/sheet2.xml", data: sheet2Xml },
+    { name: "xl/worksheets/sheet3.xml", data: sheet3Xml }
+  ]);
+}
+
+function exportExcelWorkbook() {
+  const active = getActiveTransactions();
+  if (!active.length) { toast("Load or enter transactions first."); return; }
+  const meta = getMeta();
+  const safeName = `${meta.cardName}${meta.billingCycle ? " " + meta.billingCycle : ""}`.replace(/[^a-zA-Z0-9\-\s_.]/g, "").replace(/\s+/g, " ").trim();
+  downloadBlob(buildXlsxBlob(), `${safeName || "Credit-Card-Summary"}.xlsx`);
+  toast("Downloaded Excel workbook (.xlsx) with live SUM formulas.");
+}
+
+/* ============================================================================
+   10. QUICKBOOKS DESKTOP (.IIF) & QUICKBOOKS ONLINE (.CSV) EXPORTS
+   ============================================================================ */
+function fmtIIFDate(iso) {
+  if (!iso) {
+    const d = new Date();
+    return `${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`;
+  }
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${parseInt(m[2],10)}/${parseInt(m[3],10)}/${m[1]}` : iso;
+}
+function cleanIIF(s) {
+  return String(s || "").replace(/[\t\r\n]/g, " ").trim();
+}
+
+function buildQuickBooksIIF(mode) {
+  const meta = getMeta();
+  const active = getActiveTransactions();
+  const groups = getCategorySummary();
+  const ccAccount = cleanIIF(meta.cardName);
+  const stmtDate = fmtIIFDate(meta.dueDate);
+  const lines = [
+    "!TRNS\tTRNSTYPE\tDATE\tACCNT\tNAME\tAMOUNT\tMEMO",
+    "!SPL\tTRNSTYPE\tDATE\tACCNT\tNAME\tAMOUNT\tMEMO",
+    "!ENDTRNS"
+  ];
+
+  if (mode === "summary") {
+    const total = round2(groups.reduce((a, b) => a + b.total, 0));
+    const trnsType = total >= 0 ? "CREDIT CARD" : "CCARD REFUND";
+    // In QB IIF: CC liability credit is NEGATIVE on TRNS for charges; SPL expense debits are POSITIVE
+    lines.push(`TRNS\t${trnsType}\t${stmtDate}\t${ccAccount}\t${ccAccount}\t${(-total).toFixed(2)}\t${cleanIIF(meta.billingCycle || "Monthly Statement")}`);
+    for (const g of groups) {
+      lines.push(`SPL\t${trnsType}\t${stmtDate}\t${cleanIIF(g.category)}\t${ccAccount}\t${g.total.toFixed(2)}\t${g.items.length} charges`);
+    }
+    lines.push("ENDTRNS");
+  } else {
+    for (const t of active) {
+      const trnsType = t.amount >= 0 ? "CREDIT CARD" : "CCARD REFUND";
+      const d = fmtIIFDate(t.date || meta.dueDate);
+      const acct = cleanIIF(t.category || "Miscellaneous Expense");
+      const name = cleanIIF(t.merchant);
+      const memo = cleanIIF(t.memo || meta.billingCycle);
+      lines.push(`TRNS\t${trnsType}\t${d}\t${ccAccount}\t${name}\t${(-t.amount).toFixed(2)}\t${memo}`);
+      lines.push(`SPL\t${trnsType}\t${d}\t${acct}\t${name}\t${t.amount.toFixed(2)}\t${memo}`);
+      lines.push("ENDTRNS");
+    }
+  }
+  return lines.join("\r\n") + "\r\n";
+}
+
+function exportQuickBooksIIF() {
+  const active = getActiveTransactions();
+  if (!active.length) { toast("Load or enter transactions first."); return; }
+  const mode = document.getElementById("iifMode").value;
+  const meta = getMeta();
+  const safeName = `${meta.cardName}-${mode}`.replace(/[^a-zA-Z0-9\-_]/g, "_");
+  const blob = new Blob([buildQuickBooksIIF(mode)], { type: "text/plain;charset=utf-8" });
+  downloadBlob(blob, `${safeName}.iif`);
+  toast("Downloaded QuickBooks Desktop import file (.IIF).");
+}
+
+function csvCell(v) {
+  const s = String(v ?? "");
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportQuickBooksCSV() {
+  const active = getActiveTransactions();
+  if (!active.length) { toast("Load or enter transactions first."); return; }
+  const meta = getMeta();
+  const rows = [
+    ["Date", "Description", "QuickBooks Category", "Memo", "Amount", "Card"]
+  ];
+  for (const t of active) {
+    rows.push([t.date || "", t.merchant, t.category || "Uncategorized", t.memo || "", t.amount.toFixed(2), meta.cardName]);
+  }
+  const csv = rows.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  const safeName = `${meta.cardName}-QuickBooks`.replace(/[^a-zA-Z0-9\-_]/g, "_");
+  downloadBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), `${safeName}.csv`);
+  toast("Downloaded QuickBooks Online CSV.");
+}
+
+function copySummaryText() {
+  const meta = getMeta();
+  const groups = getCategorySummary();
+  const total = round2(groups.reduce((a, b) => a + b.total, 0));
+  const lines = [
+    `${meta.cardName} (${meta.billingCycle || "Statement"})`,
+    ...groups.map(g => `${g.category}\t${fmtMoney(g.total)} (${g.items.length})`),
+    `TOTAL\t${fmtMoney(total)}`
+  ];
+  navigator.clipboard.writeText(lines.join("\n")).then(
+    () => toast("Copied category totals to clipboard."),
+    () => toast("Copy failed. Use Excel or CSV export instead.")
+  );
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ============================================================================
+   11. SYNTHETIC DEMO STATEMENT (ZERO PERSONAL DATA HARDCODED)
+   ============================================================================ */
+function loadSampleStatement() {
+  setMeta({
+    cardName: "Business Visa / Chase",
+    statementTotal: "2418.42",
+    dueDate: "2027-01-21",
+    billingCycle: "12/01 - 12/31/26",
+    paidStatus: "Open"
+  });
+  const sampleCSV = [
+    "Transaction Date,Post Date,Description,Category,Type,Amount",
+    "12/02/2026,12/03/2026,HOME DEPOT #0661 SANTA CLARITA,Materials,Sale,-486.25",
+    "12/03/2026,12/04/2026,CHEVRON 020411 SANTA CLARITA CA,Fuel,Sale,-94.60",
+    "12/05/2026,12/06/2026,GOOGLE ADS 8412-9012,Marketing,Sale,-500.00",
+    "12/06/2026,12/07/2026,STAPLES #0921 VALENCIA CA,Office,Sale,-68.40",
+    "12/08/2026,12/09/2026,INTUIT QUICKBOOKS ONLINE,Software,Sale,-99.00",
+    "12/10/2026,12/11/2026,LAZY DOG RESTAURANT VALENCIA CA,Meals,Sale,-112.85",
+    "12/12/2026,12/13/2026,LOWES #1842 RETURN,Materials,Return,74.50",
+    "12/14/2026,12/15/2026,VERIZON WIRELESS BUSINESS,Phone,Sale,-164.22",
+    "12/16/2026,12/17/2026,SHELL OIL 574421 NEWHALL CA,Fuel,Sale,-88.90",
+    "12/18/2026,12/19/2026,UPS STORE #4412 VALENCIA,Shipping,Sale,-32.70",
+    "12/20/2026,12/21/2026,LOCAL SIGN SHOP VALENCIA CA,Marketing,Sale,-320.00",
+    "12/22/2026,12/23/2026,SPECTRUM BUSINESS INTERNET,Internet,Sale,-129.99",
+    "12/24/2026,12/25/2026,HARBOR FREIGHT TOOLS #0412,Tools,Sale,-156.01",
+    "12/26/2026,12/27/2026,LOCAL SIGN SHOP VALENCIA CA,Marketing,Sale,-240.00",
+    "12/28/2026,12/29/2026,AUTOMATIC PAYMENT - THANK YOU,,Payment,2000.00"
+  ].join("\n");
+
+  state.transactions = parseCSVStatement(sampleCSV, "BusinessCard_Sample.csv");
+  saveDraftState();
+  renderAll();
+  toast("Loaded sample small-business statement! Notice the 2 Local Sign Shop lines waiting for your pick.");
+}
+
+/* ============================================================================
+   12. INIT
+   ============================================================================ */
+(function init() {
+  const savedSize = loadJSON(STORAGE_KEYS.size, "large");
+  setTextSize(savedSize);
+  populateDatalist();
+  updateRuleCountBadge();
+
+  document.getElementById("guideCard").style.display = loadJSON(STORAGE_KEYS.guideHidden, false) ? "none" : "block";
+
+  const activeCard = loadJSON(STORAGE_KEYS.activeCard, "Business Visa / Chase");
+  const savedDraft = state.draftsByCard[activeCard];
+  if (savedDraft) {
+    setMeta(savedDraft.meta);
+    if (Array.isArray(savedDraft.transactions)) state.transactions = savedDraft.transactions;
+  }
+
+  // Drag & drop wiring
+  const dz = document.getElementById("dropzone");
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("dragover"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("dragover"); }));
+  dz.addEventListener("drop", e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) processDroppedFile(f);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

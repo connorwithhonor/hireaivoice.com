@@ -51,6 +51,8 @@
     </div>
 
     <form class="card" id="intake-form" novalidate>
+      <div id="prefill-banner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,200,87,0.55);background:rgba(255,200,87,0.1);color:#ffe4a3;font-size:14px;font-weight:600"></div>
+
       <div class="hp" aria-hidden="true">
         <label>Leave empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
         <label>Skip <input name="_gotcha" tabindex="-1" autocomplete="off" /></label>
@@ -174,5 +176,39 @@
       }
     });
   </script>
+
+  <script>
+  (function(){
+    var q = new URLSearchParams(window.location.search);
+    var plan = (q.get('plan') || '').toLowerCase();
+    var seats = q.get('seats') || '';
+    if(!plan && !seats) return;
+    var map = {
+      'wholesale-25': ['wholesale_5000', 'White-Label Agency Wholesale 25 Seats ($5,000/mo)'],
+      'wholesale-60': ['wholesale_10000', 'White-Label Agency Wholesale 60 Seats ($10,000/mo)'],
+      'pilot': ['hireaivoice_197', 'HireAIVoice Single-Desk Pilot ($197/mo)'],
+      'founding': ['founding_497', 'Turnkey AI Desk + Site Founding ($1,500 setup + $497/mo)'],
+      'standard': ['standard_997', 'Turnkey AI Desk + Site Standard ($2,500 setup + $997/mo)'],
+      'overhaul': ['overhaul_3500', 'Multi-Location / Team AI Overhaul ($10K setup + $3,500/mo)']
+    };
+    var sel = document.querySelector('select[name="package_tier"]');
+    var notes = document.querySelector('input[name="brand_notes"]');
+    var banner = document.getElementById('prefill-banner');
+    var label = '';
+    if(sel && map[plan]){
+      sel.value = map[plan][0];
+      label = map[plan][1];
+    }
+    var cleanSeats = seats.replace(/[^0-9]/g, '');
+    if(notes && cleanSeats && !notes.value){
+      notes.value = 'Wholesale Calculator pre-fill: ' + cleanSeats + ' seats/locations';
+    }
+    if(banner && (label || cleanSeats)){
+      banner.style.display = 'block';
+      banner.textContent = 'Pre-selected from Wholesale Calculator: ' + (label || 'Custom Scope') + (cleanSeats ? ' (' + cleanSeats + ' seats/locations)' : '') + '. Complete the details below to lock your onboarding desk.';
+    }
+  })();
+  </script>
+
 </body>
 </html>

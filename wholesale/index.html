@@ -45,6 +45,20 @@
     @media(max-width:740px){ .strip { grid-template-columns: 1fr; } }
     .note { font-size: 13px; color: #9fb0d8; margin-top: 10px; }
     footer { border-top: 1px solid rgba(255,255,255,0.1); padding: 28px 0 44px; font-size: 13px; color: #9fb0d8; }
+  
+    .calc-box { background: #10182f; border: 1px solid rgba(255,200,87,0.35); border-radius: 16px; padding: 28px; margin: 0 0 42px; }
+    .calc-box h2 { margin: 0 0 6px; font-size: 26px; color: #fff; }
+    .calc-sub { margin: 0 0 22px; color: #b9c5e3; font-size: 15px; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+    @media(max-width:780px){ .calc-grid { grid-template-columns: 1fr; } }
+    .calc-inputs { display: grid; gap: 14px; }
+    .calc-field { display: grid; gap: 6px; font-size: 14px; color: #d6e0f8; font-weight: 600; }
+    .calc-field input { padding: 10px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.2); background: #0a1020; color: #fff; font: inherit; font-size: 15px; }
+    .calc-out { background: #0a1020; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 22px; display: grid; gap: 14px; }
+    .calc-metric { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .calc-metric span { color: #b9c5e3; font-size: 14px; }
+    .calc-metric strong { color: #ffc857; font-size: 20px; }
+    .calc-metric strong.green { color: #34d399; }
   </style>
 </head>
 <body>
@@ -119,6 +133,41 @@
       </div>
     </section>
 
+    
+    <section class="calc-box" id="roi-calculator" aria-label="Wholesale Margin and Missed-Call ROI Calculator">
+      <div class="eyebrow">Interactive Planning Model</div>
+      <h2>Wholesale Margin &amp; Missed-Call Recovery Calculator</h2>
+      <p class="calc-sub">Enter your location count, resale price (set to $0 for internal PE or franchise roll-ups), and missed-call volume to compare our 25-seat ($200/seat) and 60-seat ($166.67/seat) blocks.</p>
+      <div class="calc-grid">
+        <div class="calc-inputs">
+          <label class="calc-field">Number of Client Seats or Locations
+            <input id="cSeats" type="number" min="1" max="250" value="25">
+          </label>
+          <label class="calc-field">Your Monthly Retail Price per Seat ($0 if internal multi-location)
+            <input id="cResale" type="number" min="0" max="2500" step="10" value="497">
+          </label>
+          <label class="calc-field">Average Missed Calls per Location per Week
+            <input id="cMissed" type="number" min="1" max="100" value="8">
+          </label>
+          <label class="calc-field">Average Booked Job or Appointment Value ($)
+            <input id="cJobVal" type="number" min="50" max="25000" step="25" value="450">
+          </label>
+        </div>
+        <div class="calc-out">
+          <div class="calc-metric"><span>Recommended Wholesale Block</span><strong id="oTier">25-Seat Block</strong></div>
+          <div class="calc-metric"><span>Monthly Wholesale Cost</span><strong id="oCost">$5,000 / mo</strong></div>
+          <div class="calc-metric"><span>Effective Cost per Seat</span><strong id="oPerSeat">$200.00 / seat</strong></div>
+          <div class="calc-metric"><span id="oMarginLabel">Estimated Agency Monthly Gross Margin</span><strong id="oMargin" class="green">$7,425 / mo</strong></div>
+          <div class="calc-metric"><span>Illustrative Recovered Revenue (25% book rate)</span><strong id="oRecovered">$97,425 / mo</strong></div>
+          <div class="actions" style="margin-top:6px">
+            <a id="oStartBtn" class="btn btn-gold" href="/start/?plan=wholesale-25&amp;seats=25">Lock This Wholesale Block</a>
+            <a class="btn" href="https://bookwithhonor.com/?intent=ai#calendar" rel="noopener">Book 20-Min Call</a>
+          </div>
+          <p class="note" style="margin:0">Illustrative planning model based strictly on your inputs. Actual call volume, booking rates, and margins vary by industry, offer, and location. No guaranteed ROI or ad performance is promised.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="strip">
       <div>
         <p class="eyebrow">Zero-Hype Verification Before You Sign</p>
@@ -138,5 +187,51 @@
       <p><strong>Connor T. MacIvor</strong> | HireAIVoice.com &amp; HonorElevate.com | 25060 Avenue Stanford, Suite 150, Valencia, CA 91355 | Direct: <a href="tel:+16614001720">(661) 400-1720</a></p>
     </div>
   </footer>
+
+  <script>
+  (function(){
+    var s = document.getElementById('cSeats'), r = document.getElementById('cResale'), m = document.getElementById('cMissed'), j = document.getElementById('cJobVal');
+    if(!s) return;
+    function fmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+    function update(){
+      var seats = Math.max(1, parseInt(s.value, 10) || 1);
+      var resale = Math.max(0, parseFloat(r.value) || 0);
+      var missed = Math.max(0, parseFloat(m.value) || 0);
+      var jobVal = Math.max(0, parseFloat(j.value) || 0);
+      var tier = 'Single-Desk Pilot', cost = seats * 197, plan = 'pilot';
+      if(seats >= 36){
+        var blocks60 = Math.max(1, Math.ceil(seats / 60));
+        tier = (blocks60 > 1 ? blocks60 + 'x ' : '') + '60-Seat Enterprise Block';
+        cost = blocks60 * 10000;
+        plan = 'wholesale-60';
+      } else if(seats >= 12){
+        tier = '25-Seat Wholesale Block';
+        cost = 5000;
+        plan = 'wholesale-25';
+      }
+      var eff = cost / seats;
+      var recovered = seats * missed * 4.33 * 0.25 * jobVal;
+      document.getElementById('oTier').textContent = tier;
+      document.getElementById('oCost').textContent = fmt(cost) + ' / mo';
+      document.getElementById('oPerSeat').textContent = '$' + eff.toFixed(2) + ' / seat';
+      document.getElementById('oRecovered').textContent = fmt(recovered) + ' / mo';
+      var marginEl = document.getElementById('oMargin');
+      var labelEl = document.getElementById('oMarginLabel');
+      if(resale > 0){
+        var gross = (seats * resale) - cost;
+        labelEl.textContent = 'Estimated Agency Monthly Gross Margin';
+        marginEl.textContent = (gross >= 0 ? fmt(gross) : '-' + fmt(Math.abs(gross))) + ' / mo';
+      } else {
+        var breakeven = jobVal > 0 ? Math.ceil(cost / jobVal) : 0;
+        labelEl.textContent = 'Break-Even Booked Jobs Across Fleet';
+        marginEl.textContent = breakeven + ' jobs / mo';
+      }
+      document.getElementById('oStartBtn').href = '/start/?plan=' + plan + '&seats=' + seats;
+    }
+    [s, r, m, j].forEach(function(el){ el.addEventListener('input', update); });
+    update();
+  })();
+  </script>
+
 </body>
 </html>
